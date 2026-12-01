@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- README laid out like the website, with a new file-size chart (`docs/size.svg`).
+- File dialogs use rfd 0.17, which drops about 40 Linux-only dependencies from the lockfile.
+- GitHub Actions updated to the Node 24 releases (checkout 7, configure-pages 6, upload-pages-artifact 5, deploy-pages 5).
+
+### Fixed
+- The macOS CI job failed on an unused method in the window app.
+
 ## 0.3.0
 
 First public release, as **Mihiraki** (previously "Comic to Apple Books" / comic2books). Settings from the old name are picked up automatically.

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" width="1200" height="470">
+<rect width="1200" height="470" rx="24" fill="#121016"/>
+<text x="60" y="96" font-size="64" font-weight="700" fill="#9b6bff" font-family="-apple-system,Helvetica,Arial,sans-serif">−84%</text>
+<text x="250" y="92" font-size="20" fill="#a39cb3" font-family="-apple-system,Helvetica,Arial,sans-serif">A 360 MB PDF becomes a 59 MB book</text>
+<text x="60" y="150" font-size="16" fill="#a39cb3" font-family="-apple-system,Helvetica,Arial,sans-serif">Original PDF</text>
+<text x="1140" y="150" text-anchor="end" font-size="16" fill="#a39cb3" font-family="-apple-system,Helvetica,Arial,sans-serif">360 MB</text>
+<rect x="60" y="162" width="1080" height="12" rx="6" fill="#ffffff" fill-opacity=".06"/>
+<rect x="60" y="162" width="1080.0" height="12" rx="6" fill="#4c4258"/>
+<text x="60" y="208" font-size="16" fill="#a39cb3" font-family="-apple-system,Helvetica,Arial,sans-serif">80% size</text>
+<text x="1140" y="208" text-anchor="end" font-size="16" fill="#a39cb3" font-family="-apple-system,Helvetica,Arial,sans-serif">74 MB</text>
+<rect x="60" y="220" width="1080" height="12" rx="6" fill="#ffffff" fill-opacity=".06"/>
+<rect x="60" y="220" width="220.3" height="12" rx="6" fill="#4c4258"/>
+<text x="60" y="266" font-size="16" font-weight="700" fill="#f4f1fa" font-family="-apple-system,Helvetica,Arial,sans-serif">70% size (default)</text>
+<text x="1140" y="266" text-anchor="end" font-size="16" font-weight="700" fill="#f4f1fa" font-family="-apple-system,Helvetica,Arial,sans-serif">59 MB</text>
+<rect x="60" y="278" width="1080" height="12" rx="6" fill="#ffffff" fill-opacity=".06"/>
+<rect x="60" y="278" width="178.2" height="12" rx="6" fill="#9b6bff"/>
+<text x="60" y="324" font-size="16" fill="#a39cb3" font-family="-apple-system,Helvetica,Arial,sans-serif">70% size, extra compression</text>
+<text x="1140" y="324" text-anchor="end" font-size="16" fill="#a39cb3" font-family="-apple-system,Helvetica,Arial,sans-serif">54 MB</text>
+<rect x="60" y="336" width="1080" height="12" rx="6" fill="#ffffff" fill-opacity=".06"/>
+<rect x="60" y="336" width="163.1" height="12" rx="6" fill="#4c4258"/>
+<text x="60" y="382" font-size="16" fill="#a39cb3" font-family="-apple-system,Helvetica,Arial,sans-serif">60% size</text>
+<text x="1140" y="382" text-anchor="end" font-size="16" fill="#a39cb3" font-family="-apple-system,Helvetica,Arial,sans-serif">41 MB</text>
+<rect x="60" y="394" width="1080" height="12" rx="6" fill="#ffffff" fill-opacity=".06"/>
+<rect x="60" y="394" width="123.1" height="12" rx="6" fill="#4c4258"/>
+<text x="60" y="446" font-size="14" fill="#8f879e" font-family="-apple-system,Helvetica,Arial,sans-serif">Give My Regards to Black Jack Vol. 13, the official 198-page PDF, converted in 9 seconds on two CPU cores.</text>
+</svg>
