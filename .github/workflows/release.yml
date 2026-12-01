@@ -1,0 +1,31 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    name: Build the macOS app
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build app and command-line tool
+        run: |
+          gui/make-app.sh
+          cargo build --release -p mihiraki
+      - name: Package
+        run: |
+          ditto -c -k --keepParent "gui/Mihiraki.app" "Mihiraki-${GITHUB_REF_NAME}-macos-arm64.zip"
+          tar -czf "mihiraki-${GITHUB_REF_NAME}-macos-arm64.tar.gz" -C target/release mihiraki
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            Mihiraki-*.zip
+            mihiraki-*.tar.gz

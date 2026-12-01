@@ -1,0 +1,16 @@
+[package]
+name = "mihiraki-anilist"
+description = "AniList manga lookup for Mihiraki, using the system curl"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+mihiraki-core.workspace = true
+
+[lints]
+workspace = true

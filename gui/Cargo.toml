@@ -1,0 +1,30 @@
+[package]
+name = "mihiraki-app"
+description = "Mihiraki window app: drop CBZ comics, get Apple Books EPUBs"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+publish = false
+
+[[bin]]
+name = "mihiraki-app"
+path = "src/main.rs"
+
+[dependencies]
+mihiraki-core.workspace = true
+mihiraki-imaging.workspace = true
+mihiraki-anilist.workspace = true
+dioxus = { version = "0.7", default-features = false, features = ["minimal", "desktop"] }
+futures-channel = "0.3"
+futures-util = "0.3"
+rfd = "0.15"
+tw_merge = "0.1"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+dbg_macro = "warn"
+todo = "warn"

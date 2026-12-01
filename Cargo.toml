@@ -1,0 +1,35 @@
+[workspace]
+members = ["core", "imaging", "anilist", "cli", "gui"]
+default-members = ["core", "imaging", "anilist", "cli"]
+resolver = "2"
+
+[workspace.package]
+version = "0.3.0"
+edition = "2021"
+rust-version = "1.85"
+license = "ISC"
+authors = ["Mihiraki contributors"]
+keywords = ["epub", "manga", "comics", "cbz", "apple-books"]
+categories = ["command-line-utilities", "multimedia::images"]
+
+[workspace.dependencies]
+mihiraki-core = { path = "core" }
+mihiraki-imaging = { path = "imaging" }
+mihiraki-anilist = { path = "anilist" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+dbg_macro = "warn"
+todo = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "unwind"
+
+[profile.dev.package."*"]
+opt-level = 2

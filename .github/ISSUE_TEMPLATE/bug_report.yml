@@ -1,0 +1,42 @@
+name: Bug report
+description: Something converted wrong, crashed, or looks off in Apple Books
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you got instead. Screenshots of Apple Books help a lot.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Mihiraki version
+      placeholder: "0.3.0"
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and Mac
+      placeholder: "macOS 26.1, MacBook Air M2"
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - The Mihiraki app
+        - The mihiraki command
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings and input
+      description: Page size, compression, double pages, reading order, and the kind of file (CBZ, CBR, folder; JPEG, PNG or WebP pages). Please don't attach copyrighted comics.
+  - type: textarea
+    id: check
+    attributes:
+      label: Output of `mihiraki --check book.epub`
+      render: text

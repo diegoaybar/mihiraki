@@ -1,0 +1,13 @@
+/target
+/gui/*.app
+*.epub
+*.epub.part
+.DS_Store
+*.cbz
+*.cbr
+*.cb7
+/build.log
+/_previous-version
+*.pdf
+*.zip
+*.tar.gz

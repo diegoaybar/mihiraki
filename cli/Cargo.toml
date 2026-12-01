@@ -1,0 +1,18 @@
+[package]
+name = "mihiraki"
+description = "Convert CBZ comics into fixed-layout EPUB books for Apple Books"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+mihiraki-core.workspace = true
+mihiraki-imaging.workspace = true
+mihiraki-anilist.workspace = true
+
+[lints]
+workspace = true

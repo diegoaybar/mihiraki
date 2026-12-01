@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mihiraki: manga for Apple Books, laid out like the printed volume</title>
+  <meta name="description" content="Mihiraki turns CBZ, PDF and other manga and comic files into Apple Books EPUBs where double-page spreads open together, facing pages match the printed book, and files take about 85% less space. Free and open source for Mac.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#121016">
+  <meta property="og:title" content="Mihiraki">
+  <meta property="og:description" content="Manga for Apple Books, laid out like the printed volume. Free and open source for Mac.">
+  <meta property="og:image" content="assets/icon-256.png">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preload" href="assets/mincho-Light.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-brands/css/uicons-brands.css">
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-rounded/css/uicons-regular-rounded.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#top" aria-label="Mihiraki home">
+        <img src="assets/icon-256.png" width="30" height="30" alt="">
+        <span>Mihiraki</span>
+      </a>
+      <nav aria-label="Sections">
+        <a href="#spreads">Spreads</a>
+        <a href="#size">File size</a>
+        <a href="#compare">Quality</a>
+        <a href="#features">Features</a>
+        <a href="#download">Download</a>
+        <a class="nav-github" data-repo href="https://github.com/search?q=mihiraki&amp;type=repositories">
+          <i class="fi fi-brands-github" aria-hidden="true"></i>
+          GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <p class="hero-mark" aria-hidden="true">見開き</p>
+      <div class="hero-copy">
+        <h1 id="hero-title">Manga, the way it was printed.</h1>
+        <p class="lede">Mihiraki turns CBZ, PDF and other manga files into Apple Books EPUBs. Double-page spreads open together, facing pages match the printed volume, and the books take about 85% less space.</p>
+        <div class="actions">
+          <a class="button primary" data-release href="#download">
+            <i class="fi fi-brands-apple" aria-hidden="true"></i>
+            Download for macOS
+          </a>
+          <a class="button ghost" data-repo href="https://github.com/search?q=mihiraki&amp;type=repositories">
+            <i class="fi fi-brands-github" aria-hidden="true"></i>
+            View on GitHub
+          </a>
+        </div>
+        <p class="fine">Free and open source. Native for Apple Silicon.</p>
+      </div>
+
+      <figure class="shot">
+        <div class="shot-glow" aria-hidden="true"></div>
+        <picture>
+          <source media="(max-width: 42rem)" srcset="assets/app-viewer.webp" width="1012" height="999">
+          <img src="assets/app-1x.webp" srcset="assets/app-1x.webp 1400w, assets/app-2x.webp 2800w" sizes="(min-width: 80rem) 76rem, 100vw" width="1400" height="900" alt="The Mihiraki window with thirteen volumes of Give My Regards to Black Jack in the queue. The first volume is open on a two-page spread, and the inspector shows it went from 404 MB to 54.9 MB, 86% less space.">
+        </picture>
+        <figcaption>Thirteen volumes of <cite>Give My Regards to Black Jack</cite>, queued and converting.</figcaption>
+      </figure>
+    </section>
+    <section class="section pairing" id="spreads" aria-labelledby="pairing-title" data-pairing>
+      <div class="pairing-head">
+        <h2 id="pairing-title">Spreads that open whole.</h2>
+        <div class="pairing-intro">
+          <p>Apple Books doesn't read which pages belong together. It shows the first page on its own, then pairs the rest in order: 2 with 3, 4 with 5, and so on.</p>
+          <p>So a single missing or extra scan shifts every page after it, and a two-page spread ends up cut across two views. Mihiraki counts the pages the same way and adds a blank page exactly where one is needed, as early as possible.</p>
+        </div>
+      </div>
+      <div class="pairing-demo">
+        <div class="pairing-switch" role="group" aria-label="Show the book">
+          <button type="button" data-mode="plain" aria-pressed="true">Straight from the file</button>
+          <button type="button" data-mode="mihiraki" aria-pressed="false">With Mihiraki</button>
+        </div>
+        <p class="pairing-status" id="pairing-status" data-status aria-live="polite"></p>
+        <ol class="views" data-views aria-describedby="pairing-status"></ol>
+        <p class="pairing-legend"><span class="legend-spread" aria-hidden="true"></span>Pages 5 and 6 are one drawing across two pages. Manga reads right to left, so in every view the earlier page is on the right.</p>
+      </div>
+    </section>
+    <section class="section size" id="size" aria-labelledby="size-title">
+      <div class="size-copy">
+        <h2 id="size-title">A sixth of the space. The same pages.</h2>
+        <p>Pages are scaled to 70% of their original size with a Lanczos filter and re-encoded with mozjpeg at settings measured on real manga. Gray pages are stored as single-channel images. Turn on extra compression for books about 8% smaller, at three times the conversion time.</p>
+        <p class="note">Measured on the official PDF of <cite>Give My Regards to Black Jack</cite> Vol. 13, 198 pages, converted in 9 seconds on two CPU cores. Every size is one choice in the app.</p>
+      </div>
+      <figure class="chart" data-chart aria-label="Size of the same 198 pages">
+        <div class="chart-hero">
+          <span class="chart-number">−84%</span>
+          <span class="chart-caption">A 360 MB PDF becomes a 59 MB book</span>
+        </div>
+        <div class="bars">
+          <div class="bar" style="--share: 1">
+            <span class="bar-label">Original PDF</span><span class="bar-value">360 MB</span>
+            <span class="bar-track"><span class="bar-fill"></span></span>
+          </div>
+          <div class="bar" style="--share: 0.204">
+            <span class="bar-label">80% size</span><span class="bar-value">74 MB</span>
+            <span class="bar-track"><span class="bar-fill"></span></span>
+          </div>
+          <div class="bar strong" style="--share: 0.165">
+            <span class="bar-label">70% size (default)</span><span class="bar-value">59 MB</span>
+            <span class="bar-track"><span class="bar-fill"></span></span>
+          </div>
+          <div class="bar" style="--share: 0.151">
+            <span class="bar-label">70% size, extra compression</span><span class="bar-value">54 MB</span>
+            <span class="bar-track"><span class="bar-fill"></span></span>
+          </div>
+          <div class="bar" style="--share: 0.114">
+            <span class="bar-label">60% size</span><span class="bar-value">41 MB</span>
+            <span class="bar-track"><span class="bar-fill"></span></span>
+          </div>
+        </div>
+      </figure>
+    </section>
+    <section class="section compare" id="compare" aria-labelledby="compare-title">
+      <div class="compare-copy">
+        <h2 id="compare-title">Look closer. Then decide.</h2>
+        <p>The app puts any page next to its optimized version with your current settings, and measures the difference: file size, resolution, structural similarity and the time it took.</p>
+        <p class="note">A detail of page 49 of the PDF, magnified. Drag the line to compare.</p>
+      </div>
+      <figure class="compare-card">
+        <div class="compare-view" data-compare style="--split: 50%">
+          <img src="assets/blackjack/compare-original.jpg" width="960" height="720" alt="A detail of a manga page as it is in the PDF: two women talking in a conference room">
+          <img class="compare-after" src="assets/blackjack/compare-optimized.jpg" width="960" height="720" alt="The same detail after Mihiraki optimized the page">
+          <span class="compare-line" aria-hidden="true"></span>
+          <span class="compare-tag left">Original</span>
+          <span class="compare-tag right">Optimized</span>
+          <input type="range" min="0" max="100" value="50" step="0.5" aria-label="Drag to compare the original and the optimized page" data-compare-range>
+        </div>
+        <dl class="compare-figures">
+          <div><dt>Original</dt><dd>2.2 MB</dd><dd class="detail">1414 × 2000</dd></div>
+          <div><dt>Optimized</dt><dd>363 KB</dd><dd class="detail">990 × 1400</dd></div>
+          <div class="good"><dt>Size reduction</dt><dd>−84%</dd><dd class="detail">0.1 s for this page</dd></div>
+          <div><dt>SSIM</dt><dd>0.973</dd><dd class="detail">PSNR 26.7 dB</dd></div>
+        </dl>
+      </figure>
+    </section>
+    <section class="section features" id="features" aria-labelledby="features-title">
+      <h2 id="features-title">Everything a volume needs.</h2>
+      <ul class="feature-grid">
+        <li>
+          <i class="fi fi-rr-shield-check" aria-hidden="true"></i>
+          <h3>Checked after every conversion</h3>
+          <p>The finished EPUB is read back to confirm every spread opens in one view and numbered pages face their printed partners.</p>
+        </li>
+        <li>
+          <i class="fi fi-rr-book-open-cover" aria-hidden="true"></i>
+          <h3>A preview of every view</h3>
+          <p>Flip through the book as Apple Books will pair it, in two-page or single-page mode, or compare any page with its optimized version.</p>
+        </li>
+        <li>
+          <i class="fi fi-rr-list" aria-hidden="true"></i>
+          <h3>Book details filled in</h3>
+          <p>Series, volume, authors and chapters come from ComicInfo.xml, PDF outlines, file names or an automatic AniList match, so volumes line up on your shelf.</p>
+        </li>
+        <li>
+          <i class="fi fi-rr-scale" aria-hidden="true"></i>
+          <h3>Small, sharp and quick</h3>
+          <p>Full-resolution Lanczos resizing and mozjpeg at measured settings. A 200-page volume converts in about 9 seconds on two cores.</p>
+        </li>
+        <li>
+          <i class="fi fi-rr-file-pdf" aria-hidden="true"></i>
+          <h3>Reads what you have</h3>
+          <p>CBZ and ZIP files, PDFs made of page images, CBR and CB7 archives or plain folders. Drop a whole series at once.</p>
+        </li>
+        <li>
+          <i class="fi fi-rr-terminal" aria-hidden="true"></i>
+          <h3>App or command line</h3>
+          <p>A native Mac app in English and Spanish, and a <code>mihiraki</code> command for scripts and whole folders.</p>
+        </li>
+      </ul>
+    </section>
+    <section class="section steps" aria-labelledby="steps-title">
+      <h2 id="steps-title">How it works.</h2>
+      <ol class="step-list">
+        <li><h3>Drop your comics</h3><p>Drag CBZ or PDF files, or a folder of volumes, onto the window.</p></li>
+        <li><h3>Preview and compare</h3><p>See how every pair of pages will face, and any page next to its optimized version.</p></li>
+        <li><h3>Convert</h3><p>Each book is checked and, if you like, sent straight to Apple Books.</p></li>
+      </ol>
+    </section>
+    <section class="download" id="download" aria-labelledby="download-title">
+      <div class="download-card">
+        <div class="download-main">
+          <img class="download-icon" src="assets/icon-256.png" width="104" height="104" alt="Mihiraki app icon">
+          <h2 id="download-title">Get Mihiraki.</h2>
+          <p>Free for Macs with Apple Silicon. Unzip it and drag it into Applications.</p>
+          <div class="actions">
+            <a class="button primary" data-release href="https://github.com/search?q=mihiraki&amp;type=repositories">
+              <i class="fi fi-brands-apple" aria-hidden="true"></i>
+              Download for macOS
+            </a>
+            <a class="button ghost" data-repo href="https://github.com/search?q=mihiraki&amp;type=repositories">
+              <i class="fi fi-brands-github" aria-hidden="true"></i>
+              Source on GitHub
+            </a>
+          </div>
+          <p class="fine">Not notarized yet: the first time, right-click the app and choose Open.</p>
+        </div>
+        <div class="download-cli">
+          <h3>Command line</h3>
+          <p>Install with Rust, then convert a whole folder at once.</p>
+          <div class="code" role="group" aria-label="Install the command">
+            <pre><code data-install>cargo install --git https://github.com/OWNER/mihiraki mihiraki</code></pre>
+            <button type="button" class="copy" data-copy="install">Copy</button>
+          </div>
+          <div class="code" role="group" aria-label="Convert a folder">
+            <pre><code>mihiraki ~/Manga/*.cbz --anilist --open</code></pre>
+            <button type="button" class="copy" data-copy="run">Copy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p><strong>Mihiraki</strong> is free software under the ISC license. Interface components from <a href="https://rust-ui.com">Rust/UI</a>; page layout rules first explored in <a href="https://github.com/ciromattia/kcc">Kindle Comic Converter</a>.</p>
+      <p>Manga pages: <cite>Give My Regards to Black Jack</cite> by SHUHO SATO, used under the author's <a href="https://densho810.com/free/">free use terms</a>. Icons: <a href="https://www.flaticon.com/uicons">Uicons by Flaticon</a>.</p>
+      <p>Not affiliated with Apple. Apple Books is a trademark of Apple Inc.</p>
+      <p class="footer-links"><a data-repo href="https://github.com/search?q=mihiraki&amp;type=repositories">Source code</a><a data-issues href="https://github.com/search?q=mihiraki&amp;type=repositories">Report a problem</a><a data-release href="https://github.com/search?q=mihiraki&amp;type=repositories">Releases</a></p>
+    </div>
+  </footer>
+
+  <script src="main.js" defer></script>
+</body>
+</html>
