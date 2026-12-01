@@ -21,7 +21,7 @@ mihiraki-anilist.workspace = true
 dioxus = { version = "0.7", default-features = false, features = ["minimal", "desktop"] }
 futures-channel = "0.3"
 futures-util = "0.3"
-rfd = "0.17"
+rfd = "0.18"
 tw_merge = "0.1"
 
 [lints.clippy]
