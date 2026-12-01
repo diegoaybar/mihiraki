@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" width="1200" height="860" font-family="-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif">
+<rect width="1200" height="860" rx="24" fill="#121016"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9b6bff"/></marker></defs>
+<text x="48" y="72" font-size="30" font-weight="700" fill="#f4f1fa">How a volume becomes a book</text>
+<text x="48" y="104" font-size="16" fill="#8f879e">Steps 1–4 run on every page at once, one worker per CPU core. Steps 5–7 build the book in reading order.</text>
+<rect x="48.0" y="140" width="249.0" height="214" rx="16" fill="#1f1b27" stroke="#3a3346" stroke-width="1.5"/>
+<rect x="68.0" y="160" width="32" height="32" rx="9" fill="#9b6bff" fill-opacity=".18" stroke="#9b6bff" stroke-opacity=".5"/>
+<text x="84.0" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#d4c2ff">1</text>
+<text x="114.0" y="183" font-size="20" font-weight="700" fill="#f4f1fa">Read</text>
+<text x="68.0" y="220" font-size="15" fill="#c9c2d6">CBZ, ZIP, PDF, CBR, CB7 or a</text>
+<text x="68.0" y="242" font-size="15" fill="#c9c2d6">folder, with pages in natural</text>
+<text x="68.0" y="264" font-size="15" fill="#c9c2d6">order.</text>
+<text x="68.0" y="332" font-size="13.5" font-weight="600" fill="#9b6bff">Zip and PDF readers in plain Rust</text>
+<line x1="303.0" y1="247.0" x2="327.0" y2="247.0" stroke="#9b6bff" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="333.0" y="140" width="249.0" height="214" rx="16" fill="#1f1b27" stroke="#3a3346" stroke-width="1.5"/>
+<rect x="353.0" y="160" width="32" height="32" rx="9" fill="#9b6bff" fill-opacity=".18" stroke="#9b6bff" stroke-opacity=".5"/>
+<text x="369.0" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#d4c2ff">2</text>
+<text x="399.0" y="183" font-size="20" font-weight="700" fill="#f4f1fa">Clean up</text>
+<text x="353.0" y="220" font-size="15" fill="#c9c2d6">Gray pages become one</text>
+<text x="353.0" y="242" font-size="15" fill="#c9c2d6">channel. Yellowed paper is</text>
+<text x="353.0" y="264" font-size="15" fill="#c9c2d6">whitened and faded ink</text>
+<text x="353.0" y="286" font-size="15" fill="#c9c2d6">darkened.</text>
+<text x="353.0" y="332" font-size="13.5" font-weight="600" fill="#9b6bff">Decided page by page</text>
+<line x1="588.0" y1="247.0" x2="612.0" y2="247.0" stroke="#9b6bff" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="618.0" y="140" width="249.0" height="214" rx="16" fill="#1f1b27" stroke="#3a3346" stroke-width="1.5"/>
+<rect x="638.0" y="160" width="32" height="32" rx="9" fill="#9b6bff" fill-opacity=".18" stroke="#9b6bff" stroke-opacity=".5"/>
+<text x="654.0" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#d4c2ff">3</text>
+<text x="684.0" y="183" font-size="20" font-weight="700" fill="#f4f1fa">Resize</text>
+<text x="638.0" y="220" font-size="15" fill="#c9c2d6">Decoded at full resolution,</text>
+<text x="638.0" y="242" font-size="15" fill="#c9c2d6">scaled to 70% with a Lanczos</text>
+<text x="638.0" y="264" font-size="15" fill="#c9c2d6">filter, lightly sharpened.</text>
+<text x="638.0" y="332" font-size="13.5" font-weight="600" fill="#9b6bff">Never below 1200 px tall</text>
+<line x1="873.0" y1="247.0" x2="897.0" y2="247.0" stroke="#9b6bff" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="903.0" y="140" width="249.0" height="214" rx="16" fill="#1f1b27" stroke="#3a3346" stroke-width="1.5"/>
+<rect x="923.0" y="160" width="32" height="32" rx="9" fill="#9b6bff" fill-opacity=".18" stroke="#9b6bff" stroke-opacity=".5"/>
+<text x="939.0" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#d4c2ff">4</text>
+<text x="969.0" y="183" font-size="20" font-weight="700" fill="#f4f1fa">Encode</text>
+<text x="923.0" y="220" font-size="15" fill="#c9c2d6">JPEG for speed or AVIF for</text>
+<text x="923.0" y="242" font-size="15" fill="#c9c2d6">size. A page that doesn't get</text>
+<text x="923.0" y="264" font-size="15" fill="#c9c2d6">smaller is kept as it was.</text>
+<text x="923.0" y="332" font-size="13.5" font-weight="600" fill="#9b6bff">mozjpeg · rav1e</text>
+<rect x="48.0" y="418" width="249.0" height="214" rx="16" fill="#1f1b27" stroke="#3a3346" stroke-width="1.5"/>
+<rect x="68.0" y="438" width="32" height="32" rx="9" fill="#9b6bff" fill-opacity=".18" stroke="#9b6bff" stroke-opacity=".5"/>
+<text x="84.0" y="460" text-anchor="middle" font-size="16" font-weight="700" fill="#d4c2ff">5</text>
+<text x="114.0" y="461" font-size="20" font-weight="700" fill="#f4f1fa">Pair</text>
+<text x="68.0" y="498" font-size="15" fill="#c9c2d6">Counts pages the way Apple</text>
+<text x="68.0" y="520" font-size="15" fill="#c9c2d6">Books does and adds a blank</text>
+<text x="68.0" y="542" font-size="15" fill="#c9c2d6">page where a spread would</text>
+<text x="68.0" y="564" font-size="15" fill="#c9c2d6">break.</text>
+<text x="68.0" y="610" font-size="13.5" font-weight="600" fill="#9b6bff">Apple Books' pairing rule</text>
+<line x1="303.0" y1="525.0" x2="327.0" y2="525.0" stroke="#9b6bff" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="333.0" y="418" width="249.0" height="214" rx="16" fill="#1f1b27" stroke="#3a3346" stroke-width="1.5"/>
+<rect x="353.0" y="438" width="32" height="32" rx="9" fill="#9b6bff" fill-opacity=".18" stroke="#9b6bff" stroke-opacity=".5"/>
+<text x="369.0" y="460" text-anchor="middle" font-size="16" font-weight="700" fill="#d4c2ff">6</text>
+<text x="399.0" y="461" font-size="20" font-weight="700" fill="#f4f1fa">Write</text>
+<text x="353.0" y="498" font-size="15" fill="#c9c2d6">A fixed-layout EPUB 3, right</text>
+<text x="353.0" y="520" font-size="15" fill="#c9c2d6">to left, with series, authors</text>
+<text x="353.0" y="542" font-size="15" fill="#c9c2d6">and chapters.</text>
+<text x="353.0" y="610" font-size="13.5" font-weight="600" fill="#9b6bff">ComicInfo · PDF outline · AniList</text>
+<line x1="588.0" y1="525.0" x2="612.0" y2="525.0" stroke="#9b6bff" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="618.0" y="418" width="249.0" height="214" rx="16" fill="#1f1b27" stroke="#3a3346" stroke-width="1.5"/>
+<rect x="638.0" y="438" width="32" height="32" rx="9" fill="#9b6bff" fill-opacity=".18" stroke="#9b6bff" stroke-opacity=".5"/>
+<text x="654.0" y="460" text-anchor="middle" font-size="16" font-weight="700" fill="#d4c2ff">7</text>
+<text x="684.0" y="461" font-size="20" font-weight="700" fill="#f4f1fa">Check</text>
+<text x="638.0" y="498" font-size="15" fill="#c9c2d6">Reads the finished book back</text>
+<text x="638.0" y="520" font-size="15" fill="#c9c2d6">and confirms every spread</text>
+<text x="638.0" y="542" font-size="15" fill="#c9c2d6">opens in one view.</text>
+<text x="638.0" y="610" font-size="13.5" font-weight="600" fill="#9b6bff">Independent of the planner</text>
+<line x1="873.0" y1="525.0" x2="897.0" y2="525.0" stroke="#9b6bff" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="903.0" y="418" width="249.0" height="214" rx="16" fill="#2a1f45" stroke="#9b6bff" stroke-width="1.5"/>
+<text x="923.0" y="461" font-size="20" font-weight="700" fill="#f4f1fa">Ready for Apple Books</text>
+<text x="923.0" y="498" font-size="15" fill="#c9c2d6">A 393 MB PDF of Black Jack</text>
+<text x="923.0" y="520" font-size="15" fill="#c9c2d6">Vol. 6 became a 62 MB book in</text>
+<text x="923.0" y="542" font-size="15" fill="#c9c2d6">8 seconds.</text>
+<text x="923.0" y="610" font-size="13.5" font-weight="600" fill="#9b6bff">EPUB · sent to Books if you like</text>
+<path d="M1027.5 360 V386.0 H172.5 V412" fill="none" stroke="#9b6bff" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#arrow)"/>
+<text x="48" y="702" font-size="18" font-weight="700" fill="#f4f1fa">One page, on average</text>
+<text x="266" y="702" font-size="15" fill="#8f879e">Black Jack Vol. 6, 70% size, Compact</text>
+<text x="48" y="745" font-size="15" fill="#c9c2d6">Original · 1414 × 2000 JPEG</text>
+<rect x="288" y="732" width="804" height="16" rx="8" fill="#ffffff" fill-opacity=".06"/>
+<rect x="288" y="732" width="804.0" height="16" rx="8" fill="#4c4258"/>
+<text x="1152" y="745" text-anchor="end" font-size="15" font-weight="700" fill="#f4f1fa">1.86 MB</text>
+<text x="48" y="775" font-size="15" fill="#c9c2d6">JPEG · 990 × 1400 · 65 ms</text>
+<rect x="288" y="762" width="804" height="16" rx="8" fill="#ffffff" fill-opacity=".06"/>
+<rect x="288" y="762" width="125.8" height="16" rx="8" fill="#b9a0ff"/>
+<text x="1152" y="775" text-anchor="end" font-size="15" font-weight="700" fill="#f4f1fa">291 KB</text>
+<text x="48" y="805" font-size="15" fill="#c9c2d6">AVIF · 990 × 1400 · 1 s</text>
+<rect x="288" y="792" width="804" height="16" rx="8" fill="#ffffff" fill-opacity=".06"/>
+<rect x="288" y="792" width="93.4" height="16" rx="8" fill="#9b6bff"/>
+<text x="1152" y="805" text-anchor="end" font-size="15" font-weight="700" fill="#f4f1fa">216 KB</text>
+</svg>

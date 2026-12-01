@@ -31,6 +31,7 @@
         <a href="#size">File size</a>
         <a href="#formats">AVIF</a>
         <a href="#compare">Quality</a>
+        <a href="#inside">How it works</a>
         <a href="#features">Features</a>
         <a href="#download">Download</a>
         <a class="nav-github" data-repo href="https://github.com/search?q=mihiraki&amp;type=repositories">
@@ -217,14 +218,93 @@
         <li><h3>Convert</h3><p>Each book is checked and, if you like, sent straight to Apple Books.</p></li>
       </ol>
     </section>
+    <section class="section inside" id="inside" aria-labelledby="inside-title">
+      <h2 id="inside-title">Under the hood.</h2>
+      <p class="inside-lead">Steps 1 to 4 run on every page at once, one worker per CPU core. Steps 5 to 7 build the book in reading order, and the book is renamed into place only once it is complete.</p>
+      <ol class="pipeline-grid">
+        <li>
+          <i class="fi fi-rr-folder-open" aria-hidden="true"></i>
+          <h3>Read</h3>
+          <p>CBZ, ZIP, PDF, CBR, CB7 or a folder, with pages in natural order.</p>
+          <span class="tech">Zip and PDF readers in plain Rust</span>
+        </li>
+        <li>
+          <i class="fi fi-rr-magic-wand" aria-hidden="true"></i>
+          <h3>Clean up</h3>
+          <p>Gray pages become one channel. Yellowed paper is whitened and faded ink darkened.</p>
+          <span class="tech">Decided page by page</span>
+        </li>
+        <li>
+          <i class="fi fi-rr-expand-arrows-alt" aria-hidden="true"></i>
+          <h3>Resize</h3>
+          <p>Decoded at full resolution, scaled to 70% with a Lanczos filter, lightly sharpened.</p>
+          <span class="tech">Never below 1200 px tall</span>
+        </li>
+        <li>
+          <i class="fi fi-rr-compress" aria-hidden="true"></i>
+          <h3>Encode</h3>
+          <p>JPEG for speed or AVIF for size. A page that doesn't get smaller is kept as it was.</p>
+          <span class="tech">mozjpeg · rav1e</span>
+        </li>
+        <li>
+          <i class="fi fi-rr-book-open-cover" aria-hidden="true"></i>
+          <h3>Pair</h3>
+          <p>Counts pages the way Apple Books does and adds a blank page where a spread would break.</p>
+          <span class="tech">Apple Books' pairing rule</span>
+        </li>
+        <li>
+          <i class="fi fi-rr-document" aria-hidden="true"></i>
+          <h3>Write</h3>
+          <p>A fixed-layout EPUB 3, right to left for manga, with series, authors and chapters.</p>
+          <span class="tech">ComicInfo · PDF outline · AniList</span>
+        </li>
+        <li>
+          <i class="fi fi-rr-check-circle" aria-hidden="true"></i>
+          <h3>Check</h3>
+          <p>Reads the finished book back and confirms every spread opens in one view.</p>
+          <span class="tech">Independent of the planner</span>
+        </li>
+        <li class="pipeline-done">
+          <i class="fi fi-rr-books" aria-hidden="true"></i>
+          <h3>Ready for Apple Books</h3>
+          <p>A 393 MB PDF of <cite>Black Jack</cite> Vol. 6 became a 62 MB book in 8 seconds.</p>
+          <span class="tech">Sent to Books if you like</span>
+        </li>
+      </ol>
+      <div class="size inside-page">
+        <div class="size-copy">
+          <h3>One page, on average.</h3>
+          <p>A page of <cite>Give My Regards to Black Jack</cite> Vol. 6 at 70% size and Compact compression. AVIF takes about a second per page on one core, JPEG about 65 milliseconds.</p>
+          <ul class="stack" aria-label="Technologies">
+            <li>Rust</li><li>Dioxus</li><li>Rust/UI</li><li>Tailwind CSS</li><li>mozjpeg</li><li>rav1e</li><li>AniList</li><li>GitHub Actions</li>
+          </ul>
+        </div>
+        <figure class="chart" data-chart aria-label="Size of one page">
+          <div class="bars">
+            <div class="bar" style="--share: 1">
+              <span class="bar-label">Original · 1414 × 2000 JPEG</span><span class="bar-value">1.86 MB</span>
+              <span class="bar-track"><span class="bar-fill"></span></span>
+            </div>
+            <div class="bar" style="--share: 0.156">
+              <span class="bar-label">JPEG · 990 × 1400</span><span class="bar-value">291 KB</span>
+              <span class="bar-track"><span class="bar-fill"></span></span>
+            </div>
+            <div class="bar strong" style="--share: 0.116">
+              <span class="bar-label">AVIF · 990 × 1400</span><span class="bar-value">216 KB</span>
+              <span class="bar-track"><span class="bar-fill"></span></span>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </section>
     <section class="download" id="download" aria-labelledby="download-title">
       <div class="download-card">
         <div class="download-main">
           <img class="download-icon" src="assets/icon-256.png" width="104" height="104" alt="Mihiraki app icon">
           <h2 id="download-title">Get Mihiraki.</h2>
-          <p>Free for Macs with Apple Silicon. Unzip it and drag it into Applications.</p>
+          <p>Free for Macs with Apple Silicon or Intel. Open the disk image and drag Mihiraki into Applications.</p>
           <div class="actions">
-            <a class="button primary" data-release href="https://github.com/search?q=mihiraki&amp;type=repositories">
+            <a class="button primary" data-download href="https://github.com/diegoaybar/mihiraki/releases/latest/download/Mihiraki-macos.dmg">
               <i class="fi fi-brands-apple" aria-hidden="true"></i>
               Download for macOS
             </a>
@@ -233,7 +313,7 @@
               Source on GitHub
             </a>
           </div>
-          <p class="fine">Not notarized yet: the first time, right-click the app and choose Open.</p>
+          <p class="fine">Not notarized yet: the first time, try to open it, then click Open Anyway in System Settings › Privacy &amp; Security.</p>
         </div>
         <div class="download-cli">
           <h3>Command line</h3>
