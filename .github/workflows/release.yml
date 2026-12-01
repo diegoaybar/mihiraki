@@ -3,6 +3,10 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  pull_request:
+    paths:
+      - ".github/workflows/release.yml"
+      - "gui/make-app.sh"
 
 permissions:
   contents: write
@@ -14,18 +18,61 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
       - uses: Swatinem/rust-cache@v2
-      - name: Build app and command-line tool
+      - name: Install NASM (mozjpeg and rav1e SIMD for Intel)
+        run: brew install nasm
+      - name: Check that the tag matches the version
+        if: startsWith(github.ref, 'refs/tags/')
         run: |
-          gui/make-app.sh
-          cargo build --release -p mihiraki
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          test "${GITHUB_REF_NAME}" = "v${version}" || {
+            echo "Tag ${GITHUB_REF_NAME} does not match version ${version} in Cargo.toml"
+            exit 1
+          }
+      - name: Build the app and the command for Apple Silicon and Intel
+        run: |
+          gui/make-app.sh --universal
+          for target in aarch64-apple-darwin x86_64-apple-darwin; do
+            cargo build --release -p mihiraki --target "$target"
+          done
+          mkdir -p dist
+          lipo -create -output dist/mihiraki \
+            target/aarch64-apple-darwin/release/mihiraki \
+            target/x86_64-apple-darwin/release/mihiraki
       - name: Package
         run: |
-          ditto -c -k --keepParent "gui/Mihiraki.app" "Mihiraki-${GITHUB_REF_NAME}-macos-arm64.zip"
-          tar -czf "mihiraki-${GITHUB_REF_NAME}-macos-arm64.tar.gz" -C target/release mihiraki
-      - uses: softprops/action-gh-release@v2
+          ditto -c -k --keepParent gui/Mihiraki.app dist/Mihiraki-macos.zip
+          tar -czf dist/mihiraki-cli-macos.tar.gz -C dist mihiraki
+          rm dist/mihiraki
+          mkdir -p staging
+          cp -R gui/Mihiraki.app staging/
+          ln -s /Applications staging/Applications
+          for attempt in 1 2 3; do
+            hdiutil create -volname Mihiraki -srcfolder staging -ov -format UDZO dist/Mihiraki-macos.dmg && break
+            sleep 5
+          done
+          test -f dist/Mihiraki-macos.dmg
+          (cd dist && shasum -a 256 Mihiraki-macos.dmg Mihiraki-macos.zip mihiraki-cli-macos.tar.gz > SHA256SUMS.txt)
+          lipo -info gui/Mihiraki.app/Contents/MacOS/mihiraki-app
+          ls -l dist
+      - name: Release notes from the changelog
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          awk -v heading="## ${version}" '
+            $0 == heading { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          test -s notes.md || echo "See CHANGELOG.md." > notes.md
+          cat notes.md
+      - uses: actions/upload-artifact@v7
         with:
-          generate_release_notes: true
-          files: |
-            Mihiraki-*.zip
-            mihiraki-*.tar.gz
+          name: Mihiraki-macos
+          path: dist/*
+      - uses: softprops/action-gh-release@v3
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          body_path: notes.md
+          files: dist/*

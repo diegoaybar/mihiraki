@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 ### Added
+- **Intel Macs**: the app and the `mihiraki` command are now universal, for Apple Silicon and Intel.
+- **A disk image to download**: each release has `Mihiraki-macos.dmg` (drag the app onto Applications), the same app as a `.zip`, the command as `mihiraki-cli-macos.tar.gz`, and SHA-256 checksums. The links under `releases/latest/download/` always point at the newest version.
 - **AVIF** as a second page format (`--format avif`, **Format** in the Output tab): books a quarter to a third smaller than JPEG at the same or better SSIM, about 13 times slower to convert. *Give My Regards to Black Jack* Vol. 6: 62.4 MB → 46.8 MB; *Rosario+Vampire* Vol. 1: 61.0 MB → 42.1 MB. JPEG stays the default.
 - `imaging/examples/measure.rs` measures size, SSIM, PSNR and time for every format and compression level on a real book.
 
