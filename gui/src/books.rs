@@ -138,13 +138,6 @@ impl Book {
         }
     }
 
-    pub fn file_name(&self) -> String {
-        self.input
-            .file_name()
-            .map(|name| name.to_string_lossy().into_owned())
-            .unwrap_or_else(|| self.input.display().to_string())
-    }
-
     pub fn automatic(&self) -> Metadata {
         let mut metadata = self.online.clone().unwrap_or_default();
         if let Some(detected) = &self.detected {
