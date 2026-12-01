@@ -43,9 +43,24 @@ So a single missing or extra scan shifts every page after it, and a two-page spr
 
 ## A sixth of the space. The same pages.
 
-Pages are scaled to 70% of their original size with a Lanczos filter and re-encoded with mozjpeg at settings measured on real manga. Gray pages are stored as single-channel images. Turn on extra compression for books about 8% smaller, at three times the conversion time.
+Pages are scaled to 70% of their original size with a Lanczos filter and re-encoded with mozjpeg at settings measured on real manga, or as AVIF for even smaller books. Gray pages are stored as single-channel images. Turn on extra compression for books about 8% smaller, at three times the conversion time.
 
 ![Size of the same 198 pages: the original PDF is 360 MB; at 80% size 74 MB; at 70% size, the default, 59 MB; with extra compression 54 MB; at 60% size 41 MB.](docs/size.svg)
+
+## Two engines. Your call.
+
+Every page can be written as **JPEG** (the default) or as **AVIF**. JPEG converts a volume in seconds and opens in every reader. AVIF makes the same books a quarter to a third smaller, with pages that score at least as high against the original, but converting takes about 13 times longer. AVIF books need macOS 13 or iOS 16 and later.
+
+| Volume | Original | Compression | JPEG | AVIF |
+|---|---|---|---|---|
+| *Give My Regards to Black Jack* Vol. 6, 220-page PDF | 393 MB | **Compact** | 62.4 MB · 8 s · SSIM 0.972 | **46.8 MB** · 113 s · SSIM 0.981 |
+| | | Balanced | 70.3 MB · 8 s · SSIM 0.978 | 53.3 MB · 124 s · SSIM 0.984 |
+| | | Quality | 82.6 MB · 8 s · SSIM 0.984 | 59.2 MB · 129 s · SSIM 0.986 |
+| *Rosario+Vampire* Vol. 1, 191-page CBZ | 180 MB | **Compact** | 61.0 MB · 9 s · SSIM 0.987 | **42.1 MB** · 117 s · SSIM 0.989 |
+| | | Balanced | 68.1 MB · 9 s · SSIM 0.989 | 48.0 MB · 125 s · SSIM 0.991 |
+| | | Quality | 79.0 MB · 8 s · SSIM 0.992 | 53.3 MB · 137 s · SSIM 0.992 |
+
+<sub>70% page size, two CPU cores. SSIM is measured against the original page on every fourth page, with `cargo run --release -p mihiraki-imaging --example measure -- book.cbz 4`.</sub>
 
 ## Look closer. Then decide.
 
@@ -62,7 +77,7 @@ The app puts any page next to its optimized version with your current settings a
 | | |
 |---|---|
 | **Checked after every conversion**<br>The finished EPUB is read back to confirm every spread opens in one view and numbered pages face their printed partners. | **A preview of every view**<br>Flip through the book as Apple Books will pair it, in two-page or single-page mode, or compare any page with its optimized version. |
-| **Book details filled in**<br>Series, volume, authors and chapters come from `ComicInfo.xml`, PDF outlines, file names or an automatic [AniList](https://anilist.co) match, so volumes line up on your shelf. | **Small, sharp and quick**<br>Full-resolution Lanczos resizing and mozjpeg at measured settings. A 200-page volume converts in about 9 seconds on two cores. |
+| **Book details filled in**<br>Series, volume, authors and chapters come from `ComicInfo.xml`, PDF outlines, file names or an automatic [AniList](https://anilist.co) match, so volumes line up on your shelf. | **Small, sharp and quick**<br>Full-resolution Lanczos resizing and mozjpeg at measured settings: a 200-page volume in about 9 seconds on two cores. Or AVIF, for books up to a third smaller. |
 | **Reads what you have**<br>CBZ and ZIP files, PDFs made of page images, CBR and CB7 archives or plain folders. Drop a whole series at once. | **App or command line**<br>A native Mac app in English and Spanish, and a `mihiraki` command for scripts and whole folders. |
 
 ## How it works
@@ -87,7 +102,8 @@ cargo install --git https://github.com/diegoaybar/mihiraki mihiraki
 
 ```sh
 mihiraki "Made in Abyss v02.cbz"                   # 70% size, EPUB next to the CBZ
-mihiraki --size 60 *.cbz *.pdf                     # smallest files
+mihiraki --size 60 *.cbz *.pdf                     # smaller pages
+mihiraki --format avif *.cbz                       # AVIF pages, the smallest books
 mihiraki ~/Manga/Made\ in\ Abyss --anilist --open  # whole folder, AniList details, add to Books
 mihiraki --check book.epub                         # check an existing EPUB
 ```
@@ -119,7 +135,9 @@ The first build downloads the libraries and takes a few minutes. On Linux, `carg
 
 The scaled sizes never make a page shorter than 1200 px, so small scans stay readable. Pages are decoded at full resolution and resized with a Lanczos filter, and pages scaled below 80% are lightly sharpened.
 
-**Compression** is mozjpeg quality 80 (**Compact**, the default), 85 (**Balanced**) or 90 (**Quality**), always progressive. **Extra compression** (`--extra-compression`) turns on trellis quantization: books about 8% smaller at the same visual quality, three times slower.
+**Format** is **JPEG** (the default) or **AVIF** (`--format avif`). JPEG pages are encoded with mozjpeg; AVIF pages with the rav1e AV1 encoder, in 10-bit 4:2:0 for the widest support.
+
+**Compression** is mozjpeg quality 80 (**Compact**, the default), 85 (**Balanced**) or 90 (**Quality**), always progressive. For AVIF the same three levels are set so each one scores at least as high SSIM as its JPEG level. **Extra compression** (`--extra-compression`, JPEG only) turns on trellis quantization: books about 8% smaller at the same visual quality, three times slower.
 
 **Smooth scan noise** (off by default, `--denoise`) runs an edge-preserving filter over gray pages before they are resized. It helps noisy scans, but on clean digital volumes it saves little and flattens paper textures that artists draw on purpose.
 
@@ -137,7 +155,7 @@ The scaled sizes never make a page shorter than 1200 px, so small scans stay rea
 In every mode except Original:
 - A page that's already at or below the target size and quality is copied untouched, so pages never lose quality twice.
 - Gray pages stored as color become single-channel.
-- PNG, WebP and PDF pages become JPEG. Ten real pages saved as PNG (39 MB) or WebP (21 MB) came out at 8.8 MB either way.
+- PNG, WebP and PDF pages become JPEG or AVIF. Ten real pages saved as PNG (39 MB) or WebP (21 MB) came out at 8.8 MB as JPEG either way.
 - Yellowed or faded scans get their paper whitened and their ink darkened. Clean scans are left alone.
 - A damaged page is kept as it is, with a note, rather than turned into a gray block.
 

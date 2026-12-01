@@ -34,7 +34,8 @@ SOFTWARE.
 
 Rust crates are listed in `Cargo.lock` with their own licenses. Notable ones:
 [Dioxus](https://dioxuslabs.com) (MIT/Apache-2.0), [mozjpeg](https://github.com/mozilla/mozjpeg)
-via the `mozjpeg` crate (IJG/BSD-style), [tw_merge](https://crates.io/crates/tw_merge) (MIT),
+via the `mozjpeg` crate (IJG/BSD-style), the [rav1e](https://github.com/xiph/rav1e) AV1 encoder
+(BSD-2-Clause), [avif-serialize](https://crates.io/crates/avif-serialize) (BSD-3-Clause), [tw_merge](https://crates.io/crates/tw_merge) (MIT),
 [rfd](https://crates.io/crates/rfd) (MIT).
 
 ## Prior art

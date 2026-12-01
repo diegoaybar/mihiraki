@@ -23,4 +23,4 @@ pub use book::{
 };
 pub use error::{Error, Result};
 pub use metadata::{Creator, Metadata, Role};
-pub use settings::{Compression, Direction, ImageMode, Settings, SpreadMode};
+pub use settings::{Compression, Direction, ImageMode, PageFormat, Settings, SpreadMode};

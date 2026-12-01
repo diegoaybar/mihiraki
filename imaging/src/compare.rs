@@ -1,7 +1,7 @@
 use std::time::Instant;
 
 use mihiraki_core::image_info::{probe, ImageFormat};
-use mihiraki_core::process::{Page, PageProcessor};
+use mihiraki_core::process::Page;
 
 use crate::{decode_page, enhance, resize, Optimizer, Pixels};
 
@@ -93,20 +93,24 @@ pub fn compare(optimizer: &Optimizer, name: &str, bytes: Vec<u8>) -> Result<Comp
     let info = probe(&bytes).ok_or("not an image")?;
     let original_bytes = bytes.len() as u64;
     let started = Instant::now();
-    let page = optimizer
-        .process(Page {
+    let optimized = optimizer
+        .optimize(Page {
             name: name.to_string(),
             bytes: bytes.clone(),
             info,
             note: None,
         })
         .map_err(|error| error.to_string())?;
+    let page = optimized.page;
     let millis = started.elapsed().as_millis() as u64;
     let unchanged = page.bytes == bytes;
     let (ssim, psnr) = if unchanged {
         (1.0, f64::INFINITY)
     } else {
-        let optimized = luma(decode_page(&page.bytes, &page.info, None)?);
+        let optimized = match optimized.luma {
+            Some(reconstruction) => reconstruction,
+            None => luma(decode_page(&page.bytes, &page.info, None)?),
+        };
         let mut original = reference_luma(decode_page(&bytes, &info, None)?);
         if (original.width, original.height) != (optimized.width, optimized.height) {
             original = resize::resize(&original, optimized.width, optimized.height);

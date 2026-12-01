@@ -1,9 +1,12 @@
+use std::ops::Range;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ImageFormat {
     Jpeg,
     Png,
     Gif,
     Webp,
+    Avif,
 }
 
 impl ImageFormat {
@@ -13,6 +16,7 @@ impl ImageFormat {
             ImageFormat::Png => "image/png",
             ImageFormat::Gif => "image/gif",
             ImageFormat::Webp => "image/webp",
+            ImageFormat::Avif => "image/avif",
         }
     }
 
@@ -22,6 +26,7 @@ impl ImageFormat {
             ImageFormat::Png => "png",
             ImageFormat::Gif => "gif",
             ImageFormat::Webp => "webp",
+            ImageFormat::Avif => "avif",
         }
     }
 }
@@ -76,6 +81,8 @@ pub fn probe(data: &[u8]) -> Option<ImageInfo> {
         sized(ImageFormat::Gif, le16(data, 6)?, le16(data, 8)?)
     } else if data.starts_with(b"RIFF") && data.get(8..12) == Some(b"WEBP") {
         probe_webp(data)
+    } else if data.get(4..8) == Some(b"ftyp") {
+        probe_avif(data)
     } else {
         None
     }
@@ -127,6 +134,55 @@ fn probe_webp(data: &[u8]) -> Option<ImageInfo> {
         b"VP8X" => sized(ImageFormat::Webp, 1 + le24(data, 24)?, 1 + le24(data, 27)?),
         _ => None,
     }
+}
+
+fn child_box(data: &[u8], range: Range<usize>, kind: &[u8; 4]) -> Option<Range<usize>> {
+    let mut position = range.start;
+    while position + 8 <= range.end {
+        let size = be32(data, position)? as usize;
+        let (header, length) = match size {
+            0 => (8, range.end - position),
+            1 => (
+                16,
+                usize::try_from(
+                    u64::from(be32(data, position + 8)?) << 32
+                        | u64::from(be32(data, position + 12)?),
+                )
+                .ok()?,
+            ),
+            _ => (8, size),
+        };
+        let end = position.checked_add(length)?;
+        if length < header || end > range.end {
+            return None;
+        }
+        if data.get(position + 4..position + 8)? == kind {
+            return Some(position + header..end);
+        }
+        position = end;
+    }
+    None
+}
+
+fn probe_avif(data: &[u8]) -> Option<ImageInfo> {
+    let ftyp = child_box(data, 0..data.len(), b"ftyp")?;
+    let brands = data.get(ftyp.clone())?;
+    let is_avif = brands
+        .chunks_exact(4)
+        .enumerate()
+        .any(|(index, brand)| index != 1 && (brand == b"avif" || brand == b"avis"));
+    if !is_avif {
+        return None;
+    }
+    let meta = child_box(data, 0..data.len(), b"meta")?;
+    let iprp = child_box(data, meta.start + 4..meta.end, b"iprp")?;
+    let ipco = child_box(data, iprp, b"ipco")?;
+    let ispe = child_box(data, ipco, b"ispe")?;
+    sized(
+        ImageFormat::Avif,
+        be32(data, ispe.start + 4)?,
+        be32(data, ispe.start + 8)?,
+    )
 }
 
 const STANDARD_LUMA: [u16; 64] = [
@@ -299,6 +355,46 @@ mod tests {
         assert!(!jpeg_is_complete(&data));
         data.extend_from_slice(&[0x12, 0x34, 0xFF, 0xD9]);
         assert!(jpeg_is_complete(&data));
+    }
+
+    fn boxed(kind: &[u8; 4], content: &[u8]) -> Vec<u8> {
+        let mut data = ((content.len() + 8) as u32).to_be_bytes().to_vec();
+        data.extend_from_slice(kind);
+        data.extend_from_slice(content);
+        data
+    }
+
+    fn avif_header(major_brand: &[u8; 4], width: u32, height: u32) -> Vec<u8> {
+        let mut ftyp = major_brand.to_vec();
+        ftyp.extend_from_slice(&[0, 0, 0, 0]);
+        ftyp.extend_from_slice(b"mif1miaf");
+        let mut ispe = vec![0, 0, 0, 0];
+        ispe.extend_from_slice(&width.to_be_bytes());
+        ispe.extend_from_slice(&height.to_be_bytes());
+        let ipco = boxed(b"ipco", &boxed(b"ispe", &ispe));
+        let mut meta = vec![0, 0, 0, 0];
+        meta.extend(boxed(b"hdlr", &[0; 24]));
+        meta.extend(boxed(b"iprp", &ipco));
+        let mut data = boxed(b"ftyp", &ftyp);
+        data.extend(boxed(b"meta", &meta));
+        data.extend(boxed(b"mdat", &[1, 2, 3]));
+        data
+    }
+
+    #[test]
+    fn reads_avif_size_from_the_item_properties() {
+        assert_eq!(
+            probe(&avif_header(b"avif", 1050, 1575)),
+            Some(ImageInfo {
+                format: ImageFormat::Avif,
+                width: 1050,
+                height: 1575
+            })
+        );
+        assert_eq!(probe(&avif_header(b"heic", 1050, 1575)), None);
+        let mut cut = avif_header(b"avif", 1050, 1575);
+        cut.truncate(60);
+        assert_eq!(probe(&cut), None);
     }
 
     #[test]

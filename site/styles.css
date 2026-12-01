@@ -668,6 +668,19 @@ figure {
   color: var(--text);
 }
 
+.bar-group {
+  font-size: var(--step--1);
+  color: var(--text-faint);
+}
+
+.bar-group:not(:first-child) {
+  margin-top: 0.75rem;
+}
+
+.formats .bar:not(.strong) .bar-fill {
+  background: rgb(255 255 255 / 0.28);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .chart[data-waiting] .bar-fill {
     width: 100%;

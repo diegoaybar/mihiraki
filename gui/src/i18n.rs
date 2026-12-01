@@ -1,7 +1,7 @@
 use std::process::Command;
 use std::sync::OnceLock;
 
-use mihiraki_core::{human_size, Compression, Direction, ImageMode, SpreadMode};
+use mihiraki_core::{human_size, Compression, Direction, ImageMode, PageFormat, SpreadMode};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Language {
@@ -85,6 +85,8 @@ pub struct Text {
     pub reading_order: &'static str,
     pub reading_order_hint: &'static str,
     pub page_size: &'static str,
+    pub page_format: &'static str,
+    pub page_format_hint: &'static str,
     pub compression: &'static str,
     pub denoise: &'static str,
     pub extra_compression: &'static str,
@@ -181,6 +183,14 @@ impl Text {
             (true, ImageMode::Scale70) => "70% (recomendado)",
             (true, ImageMode::Scale60) => "60% (lo más ligero)",
             (true, ImageMode::Original) => "Original (sin cambios)",
+        }
+    }
+
+    pub fn page_format(&self, format: PageFormat) -> &'static str {
+        match (self.is_spanish(), format) {
+            (false, _) => format.description(),
+            (true, PageFormat::Jpeg) => "JPEG (rápido)",
+            (true, PageFormat::Avif) => "AVIF (lo más ligero)",
         }
     }
 
@@ -348,6 +358,8 @@ pub static ENGLISH: Text = Text {
     reading_order: "Reading order",
     reading_order_hint: "Automatic follows ComicInfo.xml or AniList, and reads right to left like manga otherwise.",
     page_size: "Page size",
+    page_format: "Format",
+    page_format_hint: "AVIF books are a quarter to a third smaller at the same quality, but converting takes about 13 times longer. They need macOS 13 or iOS 16 and later.",
     compression: "Compression",
     denoise: "Smooth scan noise",
     extra_compression: "Extra compression",
@@ -445,6 +457,8 @@ pub static SPANISH: Text = Text {
     reading_order: "Sentido de lectura",
     reading_order_hint: "Automático sigue ComicInfo.xml o AniList y, si no, lee de derecha a izquierda como un manga.",
     page_size: "Tamaño de página",
+    page_format: "Formato",
+    page_format_hint: "Los libros AVIF pesan entre un cuarto y un tercio menos con la misma calidad, pero la conversión tarda unas 13 veces más. Necesitan macOS 13 o iOS 16 o posterior.",
     compression: "Compresión",
     denoise: "Suavizar el ruido del escaneo",
     extra_compression: "Compresión extra",

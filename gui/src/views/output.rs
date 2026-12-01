@@ -1,5 +1,5 @@
 use dioxus::prelude::*;
-use mihiraki_core::{Compression, Direction, ImageMode, SpreadMode};
+use mihiraki_core::{Compression, Direction, ImageMode, PageFormat, SpreadMode};
 
 use crate::components::{Button, ButtonSize, ButtonVariant, Glyph, Icon, NativeSelect, Switch};
 use crate::i18n::text;
@@ -56,6 +56,22 @@ pub fn OutputTab() -> Element {
                     },
                 }
             }
+            div { class: "space-y-1",
+                Field { id: "format", label: t.page_format,
+                    NativeSelect {
+                        id: "format",
+                        disabled: disabled || settings.image_mode == ImageMode::Original,
+                        options: choices(&PageFormat::ALL, PageFormat::name, |f| t.page_format(f)),
+                        selected: settings.page_format.name(),
+                        onchange: move |value: String| {
+                            if let Some(format) = parse(&PageFormat::ALL, PageFormat::name, &value) {
+                                state.update_preferences(|p| p.settings.page_format = format);
+                            }
+                        },
+                    }
+                }
+                p { class: "text-[11.5px] leading-snug text-muted-foreground", "{t.page_format_hint}" }
+            }
             Field { id: "compression", label: t.compression,
                 NativeSelect {
                     id: "compression",
@@ -73,7 +89,9 @@ pub fn OutputTab() -> Element {
                 Switch {
                     label: t.extra_compression,
                     checked: settings.extra_compression,
-                    disabled: disabled || settings.image_mode == ImageMode::Original,
+                    disabled: disabled
+                        || settings.image_mode == ImageMode::Original
+                        || settings.page_format == PageFormat::Avif,
                     onchange: move |on: bool| state.update_preferences(|p| p.settings.extra_compression = on),
                 }
                 p { class: "text-[11.5px] leading-snug text-muted-foreground", "{t.extra_compression_hint}" }
