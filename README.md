@@ -1,108 +1,142 @@
 <p align="center">
-  <img src="site/assets/icon-256.png" width="112" height="112" alt="Mihiraki app icon">
+  <img src="site/assets/icon-256.png" width="120" height="120" alt="Mihiraki app icon">
 </p>
 
 <h1 align="center">Mihiraki</h1>
 
-<p align="center"><strong>Manga, the way it was printed.</strong></p>
-
 <p align="center">
-  Mihiraki (見開き, "two-page spread") turns CBZ, PDF and other manga files into Apple Books EPUBs.<br>
-  Double-page spreads open together, facing pages match the printed volume, and the books take about 85% less space.
+  <b>Manga, the way it was printed.</b><br>
+  A native Mac app that turns CBZ, PDF and other manga files into Apple Books EPUBs: double-page spreads open together, facing pages match the printed volume, and books take about 85% less space. Free and open source.
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><strong>Download for macOS</strong></a>
-  &nbsp;·&nbsp;
-  <a href="https://diegoaybar.github.io/mihiraki/">Website</a>
-  &nbsp;·&nbsp;
-  <a href="#command-line">Command line</a>
-  &nbsp;·&nbsp;
-  <a href="#build-from-source">Build from source</a>
+  <a href="https://github.com/diegoaybar/mihiraki/releases/latest"><img src="https://img.shields.io/github/v/release/diegoaybar/mihiraki?label=release&color=7c4dff" alt="Latest release"></a>
+  <a href="https://github.com/diegoaybar/mihiraki/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/diegoaybar/mihiraki/ci.yml?branch=main&label=CI" alt="CI status"></a>
+  <img src="https://img.shields.io/badge/platform-macOS-lightgrey" alt="macOS">
+  <img src="https://img.shields.io/badge/built%20with-Rust%20%2B%20Dioxus-dea584?logo=rust" alt="Built with Rust and Dioxus">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-ISC-green" alt="ISC license"></a>
 </p>
 
 <p align="center">
-  <a href="../../actions/workflows/ci.yml"><img src="../../actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/diegoaybar/mihiraki?label=release" alt="Latest release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-ISC-7c4dff" alt="ISC license"></a>
+  <a href="https://github.com/diegoaybar/mihiraki/releases/latest/download/Mihiraki-macos.dmg"><img src="docs/download-macos.svg" height="64" alt="Download for macOS"></a>
 </p>
 
-<p align="center">Free and open source. Native for Apple Silicon.</p>
+<p align="center">
+  <a href="https://diegoaybar.github.io/mihiraki/"><b>Website</b></a> ·
+  <a href="#download"><b>Download</b></a> ·
+  <a href="#features">Features</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#performance">Performance</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
+</p>
 
-![The Mihiraki window with thirteen volumes of Give My Regards to Black Jack in the queue. The first volume is open on a two-page spread, and the inspector shows it went from 404 MB to 54.9 MB, 86% less space.](site/assets/app-1x.webp)
+<p align="center">
+  <img src="site/assets/app-1x.webp" width="100%" alt="The Mihiraki window with thirteen volumes of Give My Regards to Black Jack in the queue. The first volume is open on a two-page spread, and the inspector shows it went from 404 MB to 54.9 MB, 86% less space.">
+</p>
 
-<p align="center"><sub>Thirteen volumes of <cite>Give My Regards to Black Jack</cite>, queued and converting.</sub></p>
+> [!NOTE]
+> Mihiraki is young and changing quickly. If a book doesn't look right in Apple Books, or you have an idea, please [open an issue](https://github.com/diegoaybar/mihiraki/issues), or better, send a pull request.
 
-## Spreads that open whole
+## Why Mihiraki
 
-Apple Books doesn't read which pages belong together. It shows the first page on its own, then pairs the rest in order: 2 with 3, 4 with 5, and so on.
+**📖 Spreads that open whole.** Apple Books pairs pages by counting, so one missing or extra scan cuts every double-page spread after it in half. Mihiraki counts the same way, adds a blank page exactly where one is needed, and reads the finished book back to check every spread.
 
-So a single missing or extra scan shifts every page after it, and a two-page spread ends up cut across two views. Mihiraki counts the pages the same way and adds a blank page exactly where one is needed, as early as possible.
+**🪶 A sixth of the space.** A 360 MB PDF becomes a 59 MB book, and the pages still look like the original. Choose JPEG to convert a volume in seconds, or AVIF for books a quarter to a third smaller again.
 
-![As scanned, the double page is cut across views 3 and 4. With Mihiraki, one blank page after the opening page, and the double page opens whole.](docs/pairing.svg)
+**🔒 Yours, on your Mac.** No account and no cloud. Your files are read and written on your Mac, and nothing goes over the network unless you ask AniList to fill in a series' details.
 
-## A sixth of the space. The same pages.
+## Features
 
-Pages are scaled to 70% of their original size with a Lanczos filter and re-encoded with mozjpeg at settings measured on real manga, or as AVIF for even smaller books. Gray pages are stored as single-channel images. Turn on extra compression for books about 8% smaller, at three times the conversion time.
+### Spreads that open whole
 
-![Size of the same 198 pages: the original PDF is 360 MB; at 80% size 74 MB; at 70% size, the default, 59 MB; with extra compression 54 MB; at 60% size 41 MB.](docs/size.svg)
+<p align="center">
+  <img src="docs/pairing.svg" width="100%" alt="As scanned, the double page is cut across views 3 and 4. With Mihiraki, one blank page after the opening page, and the double page opens whole.">
+</p>
 
-## Two engines. Your call.
+Apple Books shows the first page on its own, then pairs 2 with 3, 4 with 5, and so on. Mihiraki plans the book around that rule: it keeps the cover off the page count like a printed volume, finds double-page spreads, and adds a blank page as early as possible when the pairing would break. The preview shows every view before you convert.
 
-Every page can be written as **JPEG** (the default) or as **AVIF**. JPEG converts a volume in seconds and opens in every reader. AVIF makes the same books a quarter to a third smaller, with pages that score at least as high against the original, but converting takes about 13 times longer. AVIF books need macOS 13 or iOS 16 and later.
+### Smaller books, same pages
 
-| Volume | Original | Compression | JPEG | AVIF |
-|---|---|---|---|---|
-| *Give My Regards to Black Jack* Vol. 6, 220-page PDF | 393 MB | **Compact** | 62.4 MB · 8 s · SSIM 0.972 | **46.8 MB** · 113 s · SSIM 0.981 |
-| | | Balanced | 70.3 MB · 8 s · SSIM 0.978 | 53.3 MB · 124 s · SSIM 0.984 |
-| | | Quality | 82.6 MB · 8 s · SSIM 0.984 | 59.2 MB · 129 s · SSIM 0.986 |
-| *Rosario+Vampire* Vol. 1, 191-page CBZ | 180 MB | **Compact** | 61.0 MB · 9 s · SSIM 0.987 | **42.1 MB** · 117 s · SSIM 0.989 |
-| | | Balanced | 68.1 MB · 9 s · SSIM 0.989 | 48.0 MB · 125 s · SSIM 0.991 |
-| | | Quality | 79.0 MB · 8 s · SSIM 0.992 | 53.3 MB · 137 s · SSIM 0.992 |
+<p align="center">
+  <img src="docs/size.svg" width="100%" alt="Size of the same 198 pages: the original PDF is 360 MB; at 80% size 74 MB; at 70% size, the default, 59 MB; with extra compression 54 MB; at 60% size 41 MB.">
+</p>
 
-<sub>70% page size, two CPU cores. SSIM is measured against the original page on every fourth page, with `cargo run --release -p mihiraki-imaging --example measure -- book.cbz 4`.</sub>
+Pages are scaled to 70% with a Lanczos filter and re-encoded at settings measured on real manga. Gray pages are stored as gray, yellowed paper is whitened, and a page that wouldn't get smaller is kept as it was.
 
-## Look closer. Then decide.
+### Two engines: JPEG or AVIF
 
-The app puts any page next to its optimized version with your current settings and measures the difference: file size, resolution, structural similarity and the time it took.
+| | JPEG | AVIF |
+|---|---|---|
+| Encoder | mozjpeg | rav1e (AV1) |
+| *Black Jack* Vol. 6 (393 MB PDF) | 62.4 MB in 8 s | **46.8 MB** in 113 s |
+| *Rosario+Vampire* Vol. 1 (180 MB CBZ) | 61.0 MB in 9 s | **42.1 MB** in 117 s |
+| Opens in | every EPUB reader | Apple Books on macOS 13 or iOS 16 and later |
 
-![A detail of page 49 of the official PDF (2.2 MB, 1414 × 2000) next to the Mihiraki page (363 KB, 990 × 1400).](docs/comparison.jpg)
+JPEG is the default. Each AVIF level scores at least as high as its JPEG level when compared with the original page.
 
-| Original | Optimized | Size reduction | SSIM |
-|---|---|---|---|
-| 2.2 MB · 1414 × 2000 | 363 KB · 990 × 1400 | **−84%** · 0.1 s for this page | 0.973 · PSNR 26.7 dB |
+### Look closer, then decide
 
-## Everything a volume needs
+<p align="center">
+  <img src="docs/comparison.jpg" width="100%" alt="A detail of page 49 of the official PDF (2.2 MB, 1414 × 2000) next to the Mihiraki page (363 KB, 990 × 1400).">
+</p>
 
-| | |
-|---|---|
-| **Checked after every conversion**<br>The finished EPUB is read back to confirm every spread opens in one view and numbered pages face their printed partners. | **A preview of every view**<br>Flip through the book as Apple Books will pair it, in two-page or single-page mode, or compare any page with its optimized version. |
-| **Book details filled in**<br>Series, volume, authors and chapters come from `ComicInfo.xml`, PDF outlines, file names or an automatic [AniList](https://anilist.co) match, so volumes line up on your shelf. | **Small, sharp and quick**<br>Full-resolution Lanczos resizing and mozjpeg at measured settings: a 200-page volume in about 9 seconds on two cores. Or AVIF, for books up to a third smaller. |
-| **Reads what you have**<br>CBZ and ZIP files, PDFs made of page images, CBR and CB7 archives or plain folders. Drop a whole series at once. | **App or command line**<br>A native Mac app in English and Spanish, and a `mihiraki` command for scripts and whole folders. |
+Put any page next to its optimized version with your current settings, drag the divider, and read the numbers: file size, resolution, structural similarity (SSIM) and the time it took.
+
+### And more
+
+- **Book details filled in**: series, volume, authors and chapters from `ComicInfo.xml`, PDF outlines, file names or an [AniList](https://anilist.co) match, so volumes line up on your shelf.
+- **Reads what you have**: CBZ and ZIP, PDFs made of page images, CBR and CB7, or plain folders. Drop a whole series at once.
+- **Straight to Books**: each finished book can be added to Apple Books for you.
+- **Your language**: English and Spanish, following the system language.
+- **Command line**: the `mihiraki` command converts whole folders from scripts or Shortcuts.
 
 ## How it works
 
-1. **Drop your comics.** Drag CBZ or PDF files, or a folder of volumes, onto the window.
-2. **Preview and compare.** See how every pair of pages will face, and any page next to its optimized version.
-3. **Convert.** Each book is checked and, if you like, sent straight to Apple Books.
+<p align="center">
+  <img src="docs/pipeline.svg" width="100%" alt="How a volume becomes a book: 1 Read, 2 Clean up, 3 Resize and 4 Encode run on every page at once; 5 Pair, 6 Write and 7 Check build the book. On average, a 1.86 MB page of Black Jack Vol. 6 becomes 291 KB as JPEG or 216 KB as AVIF.">
+</p>
 
-## Get Mihiraki
+Pages stream through a pipeline: one thread reads the archive, one worker per CPU core cleans up, resizes and encodes pages, and the writer puts them into the EPUB in reading order. At most three pages per worker are in flight, so memory stays flat on any book. The EPUB is written to a temporary file, renamed only once it is complete, then read back and checked.
 
-Download `Mihiraki-…-macos-arm64.zip` from the [latest release](../../releases/latest), unzip it and drag **Mihiraki** into Applications. It needs a Mac with Apple Silicon.
+| Part | Built with |
+|---|---|
+| Language | [Rust](https://www.rust-lang.org) 2021, 1.85 or later |
+| EPUB, zip, PDF and PNG reading | Mihiraki's own code, on the Rust standard library alone |
+| JPEG pages | [mozjpeg](https://github.com/mozilla/mozjpeg) |
+| AVIF pages | [rav1e](https://github.com/xiph/rav1e) and [avif-serialize](https://crates.io/crates/avif-serialize), 10-bit 4:2:0 |
+| WebP pages | [image-webp](https://crates.io/crates/image-webp) |
+| Window app | [Dioxus](https://dioxuslabs.com) on the system WebView, [Rust/UI](https://rust-ui.com) components, Tailwind CSS |
+| Book details | [AniList](https://anilist.co) GraphQL API, through the `curl` built into macOS |
+| Releases and website | GitHub Actions and GitHub Pages |
 
-The app isn't notarized by Apple yet, so the first time, right-click it and choose **Open**, then **Open** again (or run `xattr -dr com.apple.quarantine /Applications/Mihiraki.app`).
+Every default was measured on real volumes, not guessed. [ARCHITECTURE.md](ARCHITECTURE.md) explains each decision with its numbers.
+
+## Download
+
+<p align="center">
+  <a href="https://github.com/diegoaybar/mihiraki/releases/latest/download/Mihiraki-macos.dmg"><img src="docs/download-macos.svg" height="64" alt="Download for macOS"></a>
+</p>
+
+| Package | What it is | Requirements |
+|---|---|---|
+| [Mihiraki-macos.dmg](https://github.com/diegoaybar/mihiraki/releases/latest/download/Mihiraki-macos.dmg) | The app, to drag into Applications | macOS 11 or later, Apple Silicon or Intel |
+| [Mihiraki-macos.zip](https://github.com/diegoaybar/mihiraki/releases/latest/download/Mihiraki-macos.zip) | The same app, zipped | macOS 11 or later, Apple Silicon or Intel |
+| [mihiraki-cli-macos.tar.gz](https://github.com/diegoaybar/mihiraki/releases/latest/download/mihiraki-cli-macos.tar.gz) | The `mihiraki` command | macOS 11 or later, Apple Silicon or Intel |
+
+Open the disk image and drag **Mihiraki** onto **Applications**. The app isn't notarized by Apple yet, so macOS blocks it the first time: try to open it once, then go to **System Settings › Privacy & Security** and click **Open Anyway**. Or run `xattr -dr com.apple.quarantine /Applications/Mihiraki.app` once.
+
+Every release, with its notes and SHA-256 checksums, is on [GitHub Releases](https://github.com/diegoaybar/mihiraki/releases).
 
 ### Command line
 
-The `mihiraki` command is in the same release (`mihiraki-…-macos-arm64.tar.gz`), or install it with Rust:
-
 ```sh
+tar -xzf mihiraki-cli-macos.tar.gz && sudo mv mihiraki /usr/local/bin/
+# or, with Rust installed:
 cargo install --git https://github.com/diegoaybar/mihiraki mihiraki
 ```
 
 ```sh
 mihiraki "Made in Abyss v02.cbz"                   # 70% size, EPUB next to the CBZ
-mihiraki --size 60 *.cbz *.pdf                     # smaller pages
 mihiraki --format avif *.cbz                       # AVIF pages, the smallest books
 mihiraki ~/Manga/Made\ in\ Abyss --anilist --open  # whole folder, AniList details, add to Books
 mihiraki --check book.epub                         # check an existing EPUB
@@ -115,16 +149,44 @@ Run `mihiraki --help` for every option.
 Install Rust from [rustup.rs](https://rustup.rs), then in this folder:
 
 ```sh
-gui/make-app.sh                 # builds gui/Mihiraki.app
+gui/make-app.sh                 # builds gui/Mihiraki.app for this Mac
+gui/make-app.sh --universal     # Apple Silicon and Intel in one app
 cargo install --path cli        # installs the `mihiraki` command
 ```
 
-The first build downloads the libraries and takes a few minutes. On Linux, `cargo build` builds the libraries and the command; the window app also needs the WebKitGTK development packages.
+The universal build needs both Rust targets (`rustup target add aarch64-apple-darwin x86_64-apple-darwin`) and `nasm` (`brew install nasm`). On Linux, `cargo build` builds the libraries and the command; the window app also needs the WebKitGTK development packages.
+
+## Performance
+
+Whole volumes at 70% size, on two CPU cores. SSIM compares each optimized page with the original (1.0 is identical) on every fourth page.
+
+| Volume | Original | Compression | JPEG | AVIF |
+|---|---:|---|---|---|
+| *Give My Regards to Black Jack* Vol. 6, 220-page PDF | 393 MB | **Compact** | 62.4 MB · 8 s · 0.972 | **46.8 MB** · 113 s · 0.981 |
+| | | Balanced | 70.3 MB · 8 s · 0.978 | 53.3 MB · 124 s · 0.984 |
+| | | Quality | 82.6 MB · 8 s · 0.984 | 59.2 MB · 129 s · 0.986 |
+| *Rosario+Vampire* Vol. 1, 191-page CBZ | 180 MB | **Compact** | 61.0 MB · 9 s · 0.987 | **42.1 MB** · 117 s · 0.989 |
+| | | Balanced | 68.1 MB · 9 s · 0.989 | 48.0 MB · 125 s · 0.991 |
+| | | Quality | 79.0 MB · 8 s · 0.992 | 53.3 MB · 137 s · 0.992 |
+
+<sub>Reproduce with `cargo run --release -p mihiraki-imaging --example measure -- book.cbz 4`.</sub>
+
+## Roadmap
+
+- [x] Spreads that open whole in Apple Books, checked after every conversion
+- [x] CBZ, ZIP, PDF, CBR, CB7 and folders
+- [x] Book details from ComicInfo, PDF outlines, file names and AniList
+- [x] Compare view with SSIM and PSNR
+- [x] AVIF pages
+- [x] Universal app for Apple Silicon and Intel, as a disk image
+- [ ] Signed and notarized by Apple
+- [ ] Homebrew cask
+- [ ] More languages
 
 ## Settings
 
 <details>
-<summary><strong>Page size and compression</strong></summary>
+<summary><strong>Page size, format and compression</strong></summary>
 
 | Page size | Pages |
 |---|---|
@@ -141,21 +203,10 @@ The scaled sizes never make a page shorter than 1200 px, so small scans stay rea
 
 **Smooth scan noise** (off by default, `--denoise`) runs an edge-preserving filter over gray pages before they are resized. It helps noisy scans, but on clean digital volumes it saves little and flattens paper textures that artists draw on purpose.
 
-*Give My Regards to Black Jack* Vol. 13, the official 198-page PDF (360 MB):
-
-| Setting | Book | Time (2 cores) |
-|---|---|---|
-| 80%, Compact | 74 MB | 9 s |
-| **70%, Compact (default)** | **59 MB** | **9 s** |
-| 70%, Compact, extra compression | 54 MB | 28 s |
-| 70%, Balanced | 67 MB | 9 s |
-| 70%, Quality | 78 MB | 10 s |
-| 60%, Compact | 41 MB | 8 s |
-
 In every mode except Original:
-- A page that's already at or below the target size and quality is copied untouched, so pages never lose quality twice.
-- Gray pages stored as color become single-channel.
-- PNG, WebP and PDF pages become JPEG or AVIF. Ten real pages saved as PNG (39 MB) or WebP (21 MB) came out at 8.8 MB as JPEG either way.
+- With JPEG, a JPEG page that's already at or below the target size and quality is copied untouched, so pages never lose quality twice.
+- Gray pages stored as color become gray.
+- PNG, WebP and PDF pages become JPEG or AVIF.
 - Yellowed or faded scans get their paper whitened and their ink darkened. Clean scans are left alone.
 - A damaged page is kept as it is, with a note, rather than turned into a gray block.
 
@@ -181,12 +232,17 @@ The EPUB gets a title like "Made in Abyss Vol. 02" grouped in a series, authors 
 - The EPUB can't be larger than 4 GB.
 - Only stored and deflate compression inside zip files is supported; ordinary CBZ files use those two. CBR and CB7 files are unpacked with the `tar` built into macOS.
 - PDFs are read when each page is a scanned image (JPEG, 8-bit gray or RGB, or 1-bit), which is how digital manga PDFs are made. Vector drawings and text are not rendered. Encrypted PDFs are not supported.
-- GIF and animated WebP pages are copied as they are.
+- GIF, AVIF and animated WebP pages are copied as they are.
 - AniList needs internet. Its answers are cached in `~/Library/Caches/mihiraki` for 7 days (searches) or 30 days (series details).
 
 </details>
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for how the code is organized and how every default was measured.
+## Recent updates
+
+- **0.4.0**: AVIF as a second page format, for books a quarter to a third smaller; a universal app for Apple Silicon and Intel, downloaded as a disk image.
+- **0.3.0**: first public release as Mihiraki: a three-column window with a page viewer, PDF input, the Compare view, 70% page size by default, about three times faster conversion, and English and Spanish.
+
+Full notes for each version are in [CHANGELOG.md](CHANGELOG.md) and on [Releases](https://github.com/diegoaybar/mihiraki/releases).
 
 ## Credits
 
@@ -194,6 +250,6 @@ Manga pages: *Give My Regards to Black Jack* by SHUHO SATO (佐藤秀峰), used 
 
 Not affiliated with Apple. Apple Books is a trademark of Apple Inc.
 
-## Contributing
+## License
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under the [ISC License](LICENSE); third-party notices are in [LICENSE-THIRD-PARTY.md](LICENSE-THIRD-PARTY.md).
+ISC, see [LICENSE](LICENSE). Third-party code and assets are listed in [LICENSE-THIRD-PARTY.md](LICENSE-THIRD-PARTY.md).

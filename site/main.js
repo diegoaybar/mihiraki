@@ -10,6 +10,7 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.querySelectorAll("[data-repo]").forEach((a) => (a.href = base));
   document.querySelectorAll("[data-issues]").forEach((a) => (a.href = `${base}/issues`));
   document.querySelectorAll("[data-release]").forEach((a) => (a.href = `${base}/releases/latest`));
+  document.querySelectorAll("[data-download]").forEach((a) => (a.href = `${base}/releases/latest/download/Mihiraki-macos.dmg`));
   document.querySelectorAll("[data-install]").forEach((code) => {
     code.textContent = `cargo install --git ${base} mihiraki`;
   });

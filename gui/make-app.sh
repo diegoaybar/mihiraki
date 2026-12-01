@@ -1,13 +1,25 @@
 #!/bin/sh
 set -e
 cd "$(dirname "$0")/.."
-cargo build --release -p mihiraki-app
+if [ "$1" = "--universal" ]; then
+  for target in aarch64-apple-darwin x86_64-apple-darwin; do
+    cargo build --release -p mihiraki-app --target "$target"
+  done
+  mkdir -p target/universal
+  lipo -create -output target/universal/mihiraki-app \
+    target/aarch64-apple-darwin/release/mihiraki-app \
+    target/x86_64-apple-darwin/release/mihiraki-app
+  BINARY=target/universal/mihiraki-app
+else
+  cargo build --release -p mihiraki-app
+  BINARY=target/release/mihiraki-app
+fi
 
 APP="gui/Mihiraki.app"
 VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp target/release/mihiraki-app "$APP/Contents/MacOS/mihiraki-app"
+cp "$BINARY" "$APP/Contents/MacOS/mihiraki-app"
 cp gui/assets/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
