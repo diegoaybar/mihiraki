@@ -1,6 +1,8 @@
 use std::path::PathBuf;
 
-use mihiraki_core::{Compression, Direction, ImageMode, Metadata, Role, Settings, SpreadMode};
+use mihiraki_core::{
+    Compression, Direction, ImageMode, Metadata, PageFormat, Role, Settings, SpreadMode,
+};
 
 pub const USAGE: &str = "\
 Usage: mihiraki [OPTIONS] <INPUT>...
@@ -16,9 +18,12 @@ Pages:
       --size <SIZE>       70, 80, 60 or original [default: 70]
                           percent of the original width and height, never
                           below 1200 px tall; original copies images as they are
+      --format <F>        jpeg or avif [default: jpeg]
+                          avif books are a quarter to a third smaller at the
+                          same or better quality, but take about 13 times
+                          longer to convert
       --compression <C>   compact, balanced or quality [default: compact]
-                          JPEG quality 80, 85 or 90 for re-encoded pages
-      --extra-compression About 8% smaller pages, about 3 times slower to convert
+      --extra-compression JPEG pages about 8% smaller, about 3 times slower
       --denoise           Smooth paper grain and scan noise on gray pages (off by
                           default: it also softens deliberate paper textures)
       --spreads <MODE>    Double-page images: split, whole or both [default: split]
@@ -117,6 +122,10 @@ pub fn parse(args: &[String]) -> Result<Command, String> {
                 options.settings.image_mode =
                     pick(&ImageMode::ALL, &value()?, ImageMode::name, flag)?
             }
+            "--format" => {
+                options.settings.page_format =
+                    pick(&PageFormat::ALL, &value()?, PageFormat::name, flag)?
+            }
             "--compression" => {
                 options.settings.compression =
                     pick(&Compression::ALL, &value()?, Compression::name, flag)?
@@ -187,6 +196,8 @@ mod tests {
     fn reads_pages_and_metadata_flags() {
         let options = run(&[
             "--size=60",
+            "--format",
+            "avif",
             "--spreads",
             "both",
             "--ltr",
@@ -205,6 +216,7 @@ mod tests {
             "a.cbz",
         ]);
         assert_eq!(options.settings.image_mode, ImageMode::Scale60);
+        assert_eq!(options.settings.page_format, PageFormat::Avif);
         assert_eq!(options.settings.spreads, SpreadMode::Both);
         assert_eq!(options.settings.direction, Direction::LeftToRight);
         assert!(options.settings.cover_page && options.open && options.anilist);

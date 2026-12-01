@@ -136,19 +136,20 @@ document.querySelectorAll(".copy").forEach((button) => {
   render("plain");
 })();
 (function shrinkBars() {
-  const chart = document.querySelector("[data-chart]");
-  if (!chart || reduceMotion || !("IntersectionObserver" in window)) return;
-  chart.setAttribute("data-waiting", "");
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        requestAnimationFrame(() => chart.removeAttribute("data-waiting"));
-        observer.disconnect();
-      }
-    },
-    { threshold: 0.5 },
-  );
-  observer.observe(chart);
+  if (reduceMotion || !("IntersectionObserver" in window)) return;
+  document.querySelectorAll("[data-chart]").forEach((chart) => {
+    chart.setAttribute("data-waiting", "");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          requestAnimationFrame(() => chart.removeAttribute("data-waiting"));
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(chart);
+  });
 })();
 document.querySelectorAll("[data-compare]").forEach((view) => {
   const range = view.querySelector("[data-compare-range]");

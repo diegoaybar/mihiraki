@@ -116,6 +116,30 @@ impl ImageMode {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PageFormat {
+    Jpeg,
+    Avif,
+}
+
+impl PageFormat {
+    pub const ALL: [PageFormat; 2] = [PageFormat::Jpeg, PageFormat::Avif];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            PageFormat::Jpeg => "jpeg",
+            PageFormat::Avif => "avif",
+        }
+    }
+
+    pub fn description(self) -> &'static str {
+        match self {
+            PageFormat::Jpeg => "JPEG (fast)",
+            PageFormat::Avif => "AVIF (smallest)",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Compression {
     Quality,
     Balanced,
@@ -152,6 +176,14 @@ impl Compression {
             Compression::Compact => 80,
         }
     }
+
+    pub fn avif_quantizer(self) -> u8 {
+        match self {
+            Compression::Quality => 108,
+            Compression::Balanced => 121,
+            Compression::Compact => 134,
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -162,6 +194,7 @@ pub struct Settings {
     pub cover_page: bool,
     pub language: String,
     pub image_mode: ImageMode,
+    pub page_format: PageFormat,
     pub compression: Compression,
     pub denoise: bool,
     pub extra_compression: bool,
@@ -176,6 +209,7 @@ impl Default for Settings {
             cover_page: false,
             language: "en".to_string(),
             image_mode: ImageMode::Scale70,
+            page_format: PageFormat::Jpeg,
             compression: Compression::Compact,
             denoise: false,
             extra_compression: false,

@@ -5,7 +5,7 @@ Thanks for helping. A few things keep the project easy to work on.
 ## Setup
 
 - Rust stable (see `rust-version` in `Cargo.toml`).
-- macOS for the window app. The other crates build and test on Linux too (install `nasm` for mozjpeg's SIMD code).
+- macOS for the window app. The other crates build and test on Linux too (install `nasm` for the mozjpeg and rav1e SIMD code).
 
 ```sh
 cargo test                 # core, imaging, anilist and the command

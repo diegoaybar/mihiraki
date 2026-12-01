@@ -177,6 +177,7 @@ fn mime(bytes: &[u8]) -> &'static str {
         Some(ImageFormat::Png) => "image/png",
         Some(ImageFormat::Webp) => "image/webp",
         Some(ImageFormat::Gif) => "image/gif",
+        Some(ImageFormat::Avif) => "image/avif",
         _ => "image/jpeg",
     }
 }

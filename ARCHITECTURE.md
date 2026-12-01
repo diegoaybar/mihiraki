@@ -12,12 +12,12 @@ gui ──┤                 ^
 | Crate | Depends on | Job |
 |---|---|---|
 | `core` (`mihiraki-core`) | Rust standard library only | Reading archives, metadata, page planning, writing and checking EPUBs |
-| `imaging` | `core`, `mozjpeg`, `image-webp` | Decoding (JPEG, PNG, WebP), resizing, cleanup and re-encoding of pages |
+| `imaging` | `core`, `mozjpeg`, `rav1e`, `avif-serialize`, `image-webp` | Decoding (JPEG, PNG, WebP), resizing, cleanup and re-encoding of pages as JPEG or AVIF |
 | `anilist` | `core`, the system `curl` | AniList search and series details, cached on disk |
 | `cli` | all three | The `mihiraki` command |
 | `gui` | all three, `dioxus` (desktop), `rfd`, `tw_merge` | The window app |
 
-The core has no outside libraries, so it builds anywhere in seconds. It's also where all the rules about EPUBs and Apple Books live. Libraries are added only at the edges, where they're needed: mozjpeg for images, Dioxus for the window, rfd for file pickers. `anilist` calls the `curl` that ships with macOS instead of pulling in an HTTP and TLS stack.
+The core has no outside libraries, so it builds anywhere in seconds. It's also where all the rules about EPUBs and Apple Books live. Libraries are added only at the edges, where they're needed: mozjpeg and rav1e for images, Dioxus for the window, rfd for file pickers. `anilist` calls the `curl` that ships with macOS instead of pulling in an HTTP and TLS stack.
 
 ## The conversion pipeline
 
@@ -66,6 +66,21 @@ At 70%, a 1414 × 2000 page becomes 990 × 1400. On the first 60 pages of Made i
 | Fast, quality 78 | 31 ms | 5043 KB | 0.9758 |
 
 At equal SSIM the trellis encoder is 5–9% smaller (Black Jack and Made in Abyss). That is the whole difference between the two settings, so the default takes the speed and **Extra compression** takes the bytes. The same quality numbers are used in both modes; the fast mode is slightly sharper rather than slightly worse.
+
+**Two page formats: JPEG by default, AVIF on request** (`imaging/src/avif.rs`, `PageFormat` in `settings.rs`). AVIF gives the smallest books, but AV1 encoding is far slower than JPEG, so it is a choice rather than the default. Measured on two volumes at 70%, Compact, two cores (SSIM on every fourth page, `imaging/examples/measure.rs`):
+
+| Volume | JPEG | AVIF |
+|---|---|---|
+| *Give My Regards to Black Jack* Vol. 6 (393 MB PDF, 220 pages) | 62.4 MB, 8 s, SSIM 0.972 | 46.8 MB, 113 s, SSIM 0.981 |
+| *Rosario+Vampire* Vol. 1 (180 MB CBZ, 191 pages) | 61.0 MB, 9 s, SSIM 0.987 | 42.1 MB, 117 s, SSIM 0.989 |
+
+- **Each AVIF level is set one step above SSIM parity.** At equal SSIM, AVIF pages were about 40% smaller than JPEG, but side by side they smoothed paper grain and fine screentone more than JPEG did. The quantizers (134, 121, 108 for Compact, Balanced, Quality) are the ones where every level scores at least as high as its JPEG level on both volumes, which leaves books a quarter to a third smaller.
+- **rav1e directly, not ravif.** ravif encodes 4:4:4 (AV1 High profile). Mihiraki encodes 10-bit 4:2:0 (Main profile), the profile hardware and system decoders support most widely; gray pages get flat chroma planes, which cost almost nothing. On twelve Rosario+Vampire pages this was as small as ravif at the same SSIM and 25% faster. The speed settings are rav1e preset 6 with the still-image adjustments ravif uses (8–16 px partitions, simple prediction modes, no CDEF or loop restoration at these qualities).
+- **10-bit internally.** It gave a higher SSIM than 8-bit at the same size for about 60% more encoding time, which is cheaper than raising the quality.
+- **One thread per page.** The conversion pipeline already runs one page per core, so rav1e gets one thread and no tiles.
+- **Compare needs no AV1 decoder.** rav1e returns its reconstructed picture, which is exactly what a decoder shows, so the comparison takes the luma from it instead of decoding the file.
+- **JPEG sources are always re-encoded for AVIF.** With JPEG output, pages already at or below the target size and quality are copied. With AVIF output, re-encoding them still saves a third, so they are converted, and kept only if the result is not smaller.
+- **jpegli was considered for the JPEG engine.** The pure-Rust port is AGPL-3.0, which would change the license of the app; the original is C++ and would need CMake in every build. Its own benchmarks show 5–8% smaller files than mozjpeg, so mozjpeg stays.
 
 **Pages are decoded at full resolution.** libjpeg can decode straight to 5/8, 6/8 or 7/8 size, which saves part of the inverse DCT, and earlier versions did that before resizing. Measured against a Lanczos resize of the full image, that shortcut aliased screentones badly: SSIM 0.91 and PSNR 21 dB at 70%, against 0.97 and 26–28 dB for a full decode, for the same file size and about 2% more time on the whole book. The shortcut is now used only for preview thumbnails.
 

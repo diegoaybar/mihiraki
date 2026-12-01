@@ -1,3 +1,4 @@
+mod avif;
 mod codec;
 mod compare;
 mod enhance;
@@ -8,7 +9,7 @@ mod webp;
 
 use mihiraki_core::image_info::{jpeg_details, jpeg_is_complete, ImageFormat, ImageInfo};
 use mihiraki_core::process::{Page, PageProcessor};
-use mihiraki_core::{ImageMode, Result, Settings};
+use mihiraki_core::{ImageMode, PageFormat, Result, Settings};
 
 pub use compare::{compare, Comparison};
 pub use pixels::Pixels;
@@ -23,9 +24,16 @@ const DENOISE_EPS: f32 = 16.0;
 
 pub struct Optimizer {
     mode: ImageMode,
+    format: PageFormat,
     quality: u8,
+    avif_quantizer: u8,
     denoise: bool,
     thorough: bool,
+}
+
+struct Optimized {
+    page: Page,
+    luma: Option<Pixels>,
 }
 
 fn decode_scale(height: u32, target: u32) -> u8 {
@@ -38,7 +46,9 @@ impl Optimizer {
     pub fn new(settings: &Settings) -> Self {
         Optimizer {
             mode: settings.image_mode,
+            format: settings.page_format,
             quality: settings.compression.jpeg_quality(),
+            avif_quantizer: settings.compression.avif_quantizer(),
             denoise: settings.denoise,
             thorough: settings.extra_compression,
         }
@@ -65,6 +75,7 @@ fn decode_page(
         ImageFormat::Png => png::decode(bytes),
         ImageFormat::Webp => webp::decode(bytes),
         ImageFormat::Gif => Err("GIF pages are kept as they are".into()),
+        ImageFormat::Avif => Err("AVIF pages are kept as they are".into()),
     }
 }
 
@@ -75,14 +86,15 @@ impl Optimizer {
         target_height: u32,
     ) -> std::result::Result<(), &'static str> {
         match page.info.format {
-            ImageFormat::Gif => Err(""),
+            ImageFormat::Gif | ImageFormat::Avif => Err(""),
             ImageFormat::Png | ImageFormat::Webp => Ok(()),
             ImageFormat::Jpeg => {
                 let needs_resize = page.info.height > target_height;
                 let source_quality = jpeg_details(&page.bytes)
                     .and_then(|details| details.quality)
                     .unwrap_or(100);
-                if !needs_resize && source_quality <= self.quality {
+                let same_format = self.format == PageFormat::Jpeg;
+                if same_format && !needs_resize && source_quality <= self.quality {
                     Err("")
                 } else if !jpeg_is_complete(&page.bytes) {
                     Err("kept original (the file looks truncated)")
@@ -96,11 +108,33 @@ impl Optimizer {
 
 impl PageProcessor for Optimizer {
     fn process(&self, page: Page) -> Result<Page> {
+        self.optimize(page).map(|optimized| optimized.page)
+    }
+}
+
+impl Optimizer {
+    fn unchanged(page: Page) -> Result<Optimized> {
+        Ok(Optimized { page, luma: None })
+    }
+
+    fn encode(
+        &self,
+        image: &Pixels,
+    ) -> std::result::Result<(Vec<u8>, ImageFormat, Option<Pixels>), String> {
+        match self.format {
+            PageFormat::Jpeg => codec::encode(image, self.quality, self.thorough)
+                .map(|bytes| (bytes, ImageFormat::Jpeg, None)),
+            PageFormat::Avif => avif::encode(image, self.avif_quantizer)
+                .map(|encoded| (encoded.bytes, ImageFormat::Avif, Some(encoded.luma))),
+        }
+    }
+
+    fn optimize(&self, page: Page) -> Result<Optimized> {
         let Some(max_height) = self.mode.target_height(page.info.height) else {
-            return Ok(page);
+            return Self::unchanged(page);
         };
         if let Err(note) = self.should_process(&page, max_height) {
-            return Ok(if note.is_empty() {
+            return Self::unchanged(if note.is_empty() {
                 page
             } else {
                 Self::keep(page, note)
@@ -109,7 +143,9 @@ impl PageProcessor for Optimizer {
         let needs_resize = page.info.height > max_height;
         let mut image = match decode_page(&page.bytes, &page.info, None) {
             Ok(image) => image,
-            Err(error) => return Ok(Self::keep(page, format!("kept original ({error})"))),
+            Err(error) => {
+                return Self::unchanged(Self::keep(page, format!("kept original ({error})")))
+            }
         };
         if enhance::is_neutral_color(&image) {
             image = enhance::to_gray(&image);
@@ -129,22 +165,27 @@ impl PageProcessor for Optimizer {
             }
         }
 
-        let bytes = match codec::encode(&image, self.quality, self.thorough) {
-            Ok(bytes) => bytes,
-            Err(error) => return Ok(Self::keep(page, format!("kept original ({error})"))),
+        let (bytes, format, luma) = match self.encode(&image) {
+            Ok(encoded) => encoded,
+            Err(error) => {
+                return Self::unchanged(Self::keep(page, format!("kept original ({error})")))
+            }
         };
         if !needs_resize && bytes.len() >= page.bytes.len() {
-            return Ok(page);
+            return Self::unchanged(page);
         }
-        Ok(Page {
-            name: page.name,
-            bytes,
-            info: ImageInfo {
-                format: ImageFormat::Jpeg,
-                width: image.width as u32,
-                height: image.height as u32,
+        Ok(Optimized {
+            page: Page {
+                name: page.name,
+                bytes,
+                info: ImageInfo {
+                    format,
+                    width: image.width as u32,
+                    height: image.height as u32,
+                },
+                note: None,
             },
-            note: None,
+            luma,
         })
     }
 }
@@ -233,6 +274,36 @@ mod tests {
                 .bytes,
             bytes
         );
+    }
+
+    #[test]
+    fn avif_output_is_scaled_and_smaller_than_the_source() {
+        let optimizer = Optimizer::new(&Settings {
+            image_mode: ImageMode::Scale70,
+            page_format: PageFormat::Avif,
+            ..Settings::default()
+        });
+        let source = page_with(400, 1800, 1, 95);
+        let source_bytes = source.bytes.len();
+        let page = optimizer.process(source).unwrap();
+        assert_eq!(page.info.format, ImageFormat::Avif);
+        assert_eq!((page.info.width, page.info.height), (280, 1260));
+        assert_eq!(
+            mihiraki_core::image_info::probe(&page.bytes),
+            Some(page.info)
+        );
+        assert!(page.bytes.len() < source_bytes);
+    }
+
+    #[test]
+    fn small_jpegs_are_still_converted_for_avif() {
+        let optimizer = Optimizer::new(&Settings {
+            image_mode: ImageMode::Scale80,
+            page_format: PageFormat::Avif,
+            ..Settings::default()
+        });
+        let page = optimizer.process(page_with(400, 600, 1, 80)).unwrap();
+        assert_eq!(page.info.format, ImageFormat::Avif);
     }
 
     #[test]

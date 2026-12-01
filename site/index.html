@@ -29,6 +29,7 @@
       <nav aria-label="Sections">
         <a href="#spreads">Spreads</a>
         <a href="#size">File size</a>
+        <a href="#formats">AVIF</a>
         <a href="#compare">Quality</a>
         <a href="#features">Features</a>
         <a href="#download">Download</a>
@@ -89,7 +90,7 @@
     <section class="section size" id="size" aria-labelledby="size-title">
       <div class="size-copy">
         <h2 id="size-title">A sixth of the space. The same pages.</h2>
-        <p>Pages are scaled to 70% of their original size with a Lanczos filter and re-encoded with mozjpeg at settings measured on real manga. Gray pages are stored as single-channel images. Turn on extra compression for books about 8% smaller, at three times the conversion time.</p>
+        <p>Pages are scaled to 70% of their original size with a Lanczos filter and re-encoded with mozjpeg at settings measured on real manga, or as AVIF for even smaller books. Gray pages are stored as single-channel images. Turn on extra compression for books about 8% smaller, at three times the conversion time.</p>
         <p class="note">Measured on the official PDF of <cite>Give My Regards to Black Jack</cite> Vol. 13, 198 pages, converted in 9 seconds on two CPU cores. Every size is one choice in the app.</p>
       </div>
       <figure class="chart" data-chart aria-label="Size of the same 198 pages">
@@ -116,6 +117,35 @@
           </div>
           <div class="bar" style="--share: 0.114">
             <span class="bar-label">60% size</span><span class="bar-value">41 MB</span>
+            <span class="bar-track"><span class="bar-fill"></span></span>
+          </div>
+        </div>
+      </figure>
+    </section>
+    <section class="section size formats" id="formats" aria-labelledby="formats-title">
+      <div class="size-copy">
+        <h2 id="formats-title">Two engines. Your call.</h2>
+        <p>JPEG is the default: a volume converts in seconds and opens in every reader. AVIF makes the same books a quarter to a third smaller, with pages that score at least as high against the original, but converting takes about 13 times longer.</p>
+        <p class="note">Both volumes converted with Compact compression on two CPU cores. Quality is SSIM against the original page, measured on every fourth page. AVIF books need macOS 13 or iOS 16 and later.</p>
+      </div>
+      <figure class="chart" data-chart aria-label="Book size with each engine">
+        <div class="bars">
+          <p class="bar-group"><cite>Give My Regards to Black Jack</cite> Vol. 6 · 393 MB PDF</p>
+          <div class="bar" style="--share: 1">
+            <span class="bar-label">JPEG · 8 s · SSIM 0.972</span><span class="bar-value">62.4 MB</span>
+            <span class="bar-track"><span class="bar-fill"></span></span>
+          </div>
+          <div class="bar strong" style="--share: 0.750">
+            <span class="bar-label">AVIF · 113 s · SSIM 0.981</span><span class="bar-value">46.8 MB</span>
+            <span class="bar-track"><span class="bar-fill"></span></span>
+          </div>
+          <p class="bar-group"><cite>Rosario+Vampire</cite> Vol. 1 · 180 MB CBZ</p>
+          <div class="bar" style="--share: 0.978">
+            <span class="bar-label">JPEG · 9 s · SSIM 0.987</span><span class="bar-value">61.0 MB</span>
+            <span class="bar-track"><span class="bar-fill"></span></span>
+          </div>
+          <div class="bar strong" style="--share: 0.675">
+            <span class="bar-label">AVIF · 117 s · SSIM 0.989</span><span class="bar-value">42.1 MB</span>
             <span class="bar-track"><span class="bar-fill"></span></span>
           </div>
         </div>
@@ -165,7 +195,7 @@
         <li>
           <i class="fi fi-rr-scale" aria-hidden="true"></i>
           <h3>Small, sharp and quick</h3>
-          <p>Full-resolution Lanczos resizing and mozjpeg at measured settings. A 200-page volume converts in about 9 seconds on two cores.</p>
+          <p>Full-resolution Lanczos resizing and mozjpeg at measured settings: a 200-page volume in about 9 seconds on two cores. Or AVIF, for books up to a third smaller.</p>
         </li>
         <li>
           <i class="fi fi-rr-file-pdf" aria-hidden="true"></i>

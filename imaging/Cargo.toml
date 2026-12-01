@@ -1,6 +1,6 @@
 [package]
 name = "mihiraki-imaging"
-description = "Page resizing, cleanup and mozjpeg re-encoding for Mihiraki"
+description = "Page resizing, cleanup and JPEG or AVIF re-encoding for Mihiraki"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -13,6 +13,8 @@ categories.workspace = true
 mihiraki-core.workspace = true
 mozjpeg = "0.10"
 image-webp = "0.2"
+rav1e = { version = "0.8", default-features = false, features = ["asm"] }
+avif-serialize = "0.8"
 
 [lints]
 workspace = true

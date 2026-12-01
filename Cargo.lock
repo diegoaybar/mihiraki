@@ -2352,9 +2352,11 @@ version = "0.3.0"
 name = "mihiraki-imaging"
 version = "0.3.0"
 dependencies = [
+ "avif-serialize",
  "image-webp",
  "mihiraki-core",
  "mozjpeg",
+ "rav1e",
 ]
 
 [[package]]
@@ -3357,6 +3359,7 @@ dependencies = [
  "av1-grain",
  "bitstream-io",
  "built",
+ "cc",
  "cfg-if",
  "interpolate_name",
  "itertools",
@@ -3364,6 +3367,7 @@ dependencies = [
  "libfuzzer-sys",
  "log",
  "maybe-rayon",
+ "nasm-rs",
  "new_debug_unreachable",
  "noop_proc_macro",
  "num-derive",

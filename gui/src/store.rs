@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use mihiraki_core::{Compression, Direction, ImageMode, Settings, SpreadMode};
+use mihiraki_core::{Compression, Direction, ImageMode, PageFormat, Settings, SpreadMode};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Preferences {
@@ -65,6 +65,10 @@ pub fn parse(text: &str) -> Preferences {
                 settings.image_mode =
                     find(&ImageMode::ALL, value, ImageMode::name).unwrap_or(settings.image_mode)
             }
+            "format" => {
+                settings.page_format =
+                    find(&PageFormat::ALL, value, PageFormat::name).unwrap_or(settings.page_format)
+            }
             "compression" => {
                 settings.compression = find(&Compression::ALL, value, Compression::name)
                     .unwrap_or(settings.compression)
@@ -94,10 +98,11 @@ pub fn format(preferences: &Preferences) -> String {
         .map(|p| p.display().to_string())
         .unwrap_or_default();
     format!(
-        "direction={}\nspreads={}\nsize={}\ncompression={}\nextra_compression={}\ndenoise={}\nshow_spine={}\ncover_page={}\nlanguage={}\noutput={output}\nadd_to_books={}\nprefer_english={}\nauto_anilist={}\n",
+        "direction={}\nspreads={}\nsize={}\nformat={}\ncompression={}\nextra_compression={}\ndenoise={}\nshow_spine={}\ncover_page={}\nlanguage={}\noutput={output}\nadd_to_books={}\nprefer_english={}\nauto_anilist={}\n",
         settings.direction.name(),
         settings.spreads.name(),
         settings.image_mode.name(),
+        settings.page_format.name(),
         settings.compression.name(),
         settings.extra_compression,
         settings.denoise,
@@ -137,6 +142,7 @@ mod tests {
         let mut preferences = Preferences::default();
         preferences.settings.image_mode = ImageMode::Scale60;
         preferences.settings.compression = Compression::Compact;
+        preferences.settings.page_format = PageFormat::Avif;
         preferences.settings.direction = Direction::LeftToRight;
         preferences.settings.cover_page = true;
         preferences.add_to_books = true;

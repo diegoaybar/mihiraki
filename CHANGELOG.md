@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+- **AVIF** as a second page format (`--format avif`, **Format** in the Output tab): books a quarter to a third smaller than JPEG at the same or better SSIM, about 13 times slower to convert. *Give My Regards to Black Jack* Vol. 6: 62.4 MB → 46.8 MB; *Rosario+Vampire* Vol. 1: 61.0 MB → 42.1 MB. JPEG stays the default.
+- `imaging/examples/measure.rs` measures size, SSIM, PSNR and time for every format and compression level on a real book.
+
 ### Changed
 - README laid out like the website, with a new file-size chart (`docs/size.svg`).
 - File dialogs use rfd 0.17, which drops about 40 Linux-only dependencies from the lockfile.
