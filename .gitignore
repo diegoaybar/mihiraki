@@ -12,3 +12,5 @@
 *.zip
 *.tar.gz
 /site/convert/mihiraki.wasm
+/web/tests/node_modules
+/web/tests/package-lock.json

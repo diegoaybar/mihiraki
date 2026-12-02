@@ -51,9 +51,16 @@ jobs:
           cargo build --release -p mihiraki
           node web/tests/make-book.mjs test-book
           (cd test-book && zip -q -0 ../test.cbz *.png)
-          node web/tests/convert.mjs site/convert/mihiraki.wasm test.cbz test.epub
+          node web/tests/convert.mjs site/convert/mihiraki.wasm test.cbz test.epub | tee node.json
           target/release/mihiraki --check test.epub
-          ls -l test.cbz test.epub
+          echo "::notice title=Node conversion::$(cat node.json), wasm $(stat -c %s site/convert/mihiraki.wasm) bytes"
+      - name: Convert the same book on the website in Chrome
+        run: |
+          npm install --no-save --prefix web/tests puppeteer-core@24
+          python3 -m http.server 8123 --directory site > /dev/null 2>&1 &
+          sleep 1
+          CHROME_PATH=$(which google-chrome) node web/tests/browser.mjs http://localhost:8123 "$PWD/test.cbz" | tee browser.json
+          echo "::notice title=Browser conversion::$(cat browser.json)"
 
   app:
     name: macOS app
