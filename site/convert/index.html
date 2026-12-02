@@ -3,15 +3,99 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Convert manga for Apple Books in your browser · Mihiraki</title>
-  <meta name="description" content="Turn CBZ and PDF manga into Apple Books EPUBs right in your browser. Spreads open together, books take about 85% less space, and your files never leave your device.">
+  <title>Convert CBZ and PDF manga to EPUB for Apple Books in your browser · Mihiraki</title>
+  <meta name="description" content="Free online CBZ to EPUB and PDF to EPUB converter for manga. Double-page spreads open whole in Apple Books and books take about 85% less space. Runs on your device: nothing is uploaded.">
+  <link rel="canonical" href="https://diegoaybar.github.io/mihiraki/convert/">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#121016">
-  <meta property="og:title" content="Mihiraki in your browser">
-  <meta property="og:description" content="Convert manga for Apple Books right in your browser. Nothing is uploaded.">
-  <meta property="og:image" content="../assets/icon-256.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mihiraki">
+  <meta property="og:url" content="https://diegoaybar.github.io/mihiraki/convert/">
+  <meta property="og:title" content="Convert manga for Apple Books in your browser">
+  <meta property="og:description" content="Drop a CBZ or PDF, get an EPUB where double pages open whole and the book takes 85% less space. Free, and nothing is uploaded.">
+  <meta property="og:image" content="https://diegoaybar.github.io/mihiraki/assets/og-convert.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mihiraki in the browser: a 388 MB PDF became a 62.4 MB EPUB in 20 seconds on an iPhone.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Convert manga for Apple Books in your browser">
+  <meta name="twitter:description" content="CBZ and PDF to EPUB, spreads that open whole, 85% smaller. Free, nothing uploaded.">
+  <meta name="twitter:image" content="https://diegoaybar.github.io/mihiraki/assets/og-convert.jpg">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Mihiraki in your browser",
+  "description": "Convert CBZ, ZIP and PDF manga to Apple Books EPUBs in the browser. Double-page spreads open whole, books take about 85% less space, and nothing is uploaded.",
+  "url": "https://diegoaybar.github.io/mihiraki/convert/",
+  "image": "https://diegoaybar.github.io/mihiraki/assets/og-convert.jpg",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Any modern web browser",
+  "browserRequirements": "Requires WebAssembly and Web Workers",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "isPartOf": {
+    "@type": "SoftwareApplication",
+    "name": "Mihiraki",
+    "url": "https://diegoaybar.github.io/mihiraki/"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do I convert CBZ to EPUB for Apple Books?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Open this page, drop your CBZ or PDF files on it and choose Download EPUB when each book is ready. On iPhone and iPad, open the download and choose Books. Nothing is uploaded: the conversion runs on your device."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why are double-page spreads split in Apple Books?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Apple Books shows the first page on its own and then pairs pages 2 and 3, 4 and 5, and so on. One missing or extra scan shifts every page after it, so spreads end up cut across two views. Mihiraki counts pages the same way and adds a blank page exactly where one is needed, then checks the finished book."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are my files uploaded?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The converter is Mihiraki's Rust engine compiled to WebAssembly. It reads your file on your device and builds the book in memory, so your manga never leaves it."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much smaller do the books get?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "About 85% smaller at the default settings. A 388 MB PDF of Give My Regards to Black Jack Vol. 6 became a 62.4 MB EPUB in 20 seconds on an iPhone 15 Pro."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does it work for Kindle or Kobo?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The EPUBs open in other readers, but Mihiraki is tuned for Apple Books, whose page pairing it follows exactly. For Kindle e-readers, Kindle Comic Converter is the better tool."
+      }
+    }
+  ]
+}
+  </script>
   <link rel="icon" type="image/png" href="../assets/favicon.png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
   <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-brands/css/uicons-brands.css">
   <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-rounded/css/uicons-regular-rounded.css">
   <link rel="stylesheet" href="../styles.css">
@@ -90,6 +174,29 @@
         <li><i class="fi fi-rr-mobile-notch" aria-hidden="true"></i><span><strong>Works on iPhone and iPad.</strong> Convert in Safari, open the download and choose Books.</span></li>
         <li><i class="fi fi-rr-rocket-lunch" aria-hidden="true"></i><span><strong>Want AVIF, CBR or AniList details?</strong> Those are in the <a href="../#download">Mac app</a>, which is also several times faster.</span></li>
       </ul>
+    </section>
+    <section class="converter-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+        <details>
+          <summary>How do I convert CBZ to EPUB for Apple Books?</summary>
+          <p>Open this page, drop your CBZ or PDF files on it and choose Download EPUB when each book is ready. On iPhone and iPad, open the download and choose Books. Nothing is uploaded: the conversion runs on your device.</p>
+        </details>
+        <details>
+          <summary>Why are double-page spreads split in Apple Books?</summary>
+          <p>Apple Books shows the first page on its own and then pairs pages 2 and 3, 4 and 5, and so on. One missing or extra scan shifts every page after it, so spreads end up cut across two views. Mihiraki counts pages the same way and adds a blank page exactly where one is needed, then checks the finished book.</p>
+        </details>
+        <details>
+          <summary>Are my files uploaded?</summary>
+          <p>No. The converter is Mihiraki's Rust engine compiled to WebAssembly. It reads your file on your device and builds the book in memory, so your manga never leaves it.</p>
+        </details>
+        <details>
+          <summary>How much smaller do the books get?</summary>
+          <p>About 85% smaller at the default settings. A 388 MB PDF of <cite>Give My Regards to Black Jack</cite> Vol. 6 became a 62.4 MB EPUB in 20 seconds on an iPhone 15 Pro.</p>
+        </details>
+        <details>
+          <summary>Does it work for Kindle or Kobo?</summary>
+          <p>The EPUBs open in other readers, but Mihiraki is tuned for Apple Books, whose page pairing it follows exactly. For Kindle e-readers, Kindle Comic Converter is the better tool.</p>
+        </details>
     </section>
   </main>
 

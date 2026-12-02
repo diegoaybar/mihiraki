@@ -226,7 +226,7 @@ struct Processed {
     result: Result<Option<Page>>,
 }
 
-fn process_page(
+pub fn process_page(
     processor: &dyn PageProcessor,
     name: String,
     bytes: Vec<u8>,
@@ -407,10 +407,12 @@ fn write_book(
 ) -> Result<Summary> {
     let source = Source::open(request.input)?;
     let book = BookRequest {
-        name: &book_name(request.input),
-        folder: request.input.parent(),
-        settings: request.settings,
-        overrides: request.overrides,
+        book: BookSpec {
+            name: &book_name(request.input),
+            folder: request.input.parent(),
+            settings: request.settings,
+            overrides: request.overrides,
+        },
         processor: request.processor,
         cancel: request.cancel,
     };
@@ -419,11 +421,15 @@ fn write_book(
     Ok(summary)
 }
 
-pub struct BookRequest<'a> {
+pub struct BookSpec<'a> {
     pub name: &'a str,
     pub folder: Option<&'a Path>,
     pub settings: &'a Settings,
     pub overrides: &'a Metadata,
+}
+
+pub struct BookRequest<'a> {
+    pub book: BookSpec<'a>,
     pub processor: &'a dyn PageProcessor,
     pub cancel: &'a AtomicBool,
 }
@@ -431,99 +437,170 @@ pub struct BookRequest<'a> {
 pub fn write_epub<W: Write>(
     mut source: Source,
     request: &BookRequest,
-    mut writer: Writer<W>,
+    writer: Writer<W>,
     progress: &mut dyn FnMut(usize, usize),
 ) -> Result<(Summary, W)> {
-    let detected = detect_named(&mut source, request.name, request.folder)?;
-    let mut metadata = request.overrides.clone();
-    metadata.merge_missing(&detected.metadata);
-
-    let settings = request.settings;
-    let right_to_left = settings.direction.resolve(metadata.right_to_left);
-    let title = metadata.display_title(request.name);
-    let language = metadata
-        .language
-        .clone()
-        .unwrap_or_else(|| settings.language.clone());
-
-    let mut images: Vec<EpubImage> = Vec::new();
-    let mut labels: Vec<Option<String>> = Vec::new();
-    let mut skipped = Vec::new();
-    let mut notes = Vec::new();
-    let mut input_bytes = 0u64;
-    let total = detected.image_names.len();
+    let mut builder = BookBuilder::start(&mut source, &request.book, writer)?;
+    let names = builder.page_names().to_vec();
+    let total = names.len();
     let mut done = 0;
     progress(done, total);
-
     for_each_processed(
         &mut source,
-        &detected.image_names,
+        &names,
         request.processor,
         request.cancel,
-        |index, page_input_bytes, page| {
-            let name = &detected.image_names[index];
+        |index, input_bytes, page| {
+            builder.add(index, input_bytes, page)?;
             done += 1;
             progress(done, total);
-            input_bytes += page_input_bytes;
-            let Some(page) = page else {
-                skipped.push(name.clone());
-                return Ok(());
-            };
-            if let Some(note) = &page.note {
-                notes.push(format!("{}: {note}", stem_of(name)));
-            }
-            let id = format!("img{:04}", images.len() + 1);
-            let href = format!("images/{id}.{}", page.info.format.extension());
-            writer.add_image(&href, &page.bytes)?;
-            images.push(EpubImage {
-                id,
-                href,
-                name: stem_of(name),
-                info: page.info,
-            });
-            labels.push(detected.chapter_labels[index].clone());
             Ok(())
         },
     )?;
-    if images.is_empty() {
-        return Err(Error::NoImages);
+    builder.finish()
+}
+
+pub struct BookBuilder<W: Write> {
+    writer: Writer<W>,
+    detected: Detected,
+    metadata: Metadata,
+    title: String,
+    language: String,
+    right_to_left: bool,
+    layout: LayoutOptions,
+    show_spine: bool,
+    images: Vec<EpubImage>,
+    labels: Vec<Option<String>>,
+    skipped: Vec<String>,
+    notes: Vec<String>,
+    input_bytes: u64,
+    next: usize,
+    waiting: BTreeMap<usize, (u64, Option<Page>)>,
+}
+
+impl<W: Write> BookBuilder<W> {
+    pub fn start(source: &mut Source, book: &BookSpec, writer: Writer<W>) -> Result<Self> {
+        let detected = detect_named(source, book.name, book.folder)?;
+        let mut metadata = book.overrides.clone();
+        metadata.merge_missing(&detected.metadata);
+        let settings = book.settings;
+        let right_to_left = settings.direction.resolve(metadata.right_to_left);
+        let title = metadata.display_title(book.name);
+        let language = metadata
+            .language
+            .clone()
+            .unwrap_or_else(|| settings.language.clone());
+        Ok(BookBuilder {
+            writer,
+            detected,
+            metadata,
+            title,
+            language,
+            right_to_left,
+            layout: LayoutOptions {
+                right_to_left,
+                spreads: settings.spreads,
+                cover_page: settings.cover_page,
+            },
+            show_spine: settings.show_spine,
+            images: Vec::new(),
+            labels: Vec::new(),
+            skipped: Vec::new(),
+            notes: Vec::new(),
+            input_bytes: 0,
+            next: 0,
+            waiting: BTreeMap::new(),
+        })
     }
 
-    let infos: Vec<ImageInfo> = images.iter().map(|image| image.info).collect();
-    let layout = LayoutOptions {
-        right_to_left,
-        spreads: settings.spreads,
-        cover_page: settings.cover_page,
-    };
-    let pages = plan_pages(&infos, &layout);
-    let chapters = chapters_for(&pages, &labels, &title);
-    let identifier = metadata.identifier(&format!("{title}|{}", images.len()));
-    let output = writer.finish(&EpubBook {
-        title: &title,
-        language: &language,
-        identifier: &identifier,
-        metadata: &metadata,
-        right_to_left,
-        show_spine: settings.show_spine,
-        images: &images,
-        pages: &pages,
-        chapters: &chapters,
-    })?;
+    pub fn page_names(&self) -> &[String] {
+        &self.detected.image_names
+    }
 
-    let summary = Summary {
-        output: PathBuf::new(),
-        title,
-        double_pages: infos.iter().filter(|info| info.is_double_page()).count(),
-        blank_pages: pages.iter().filter(|page| page.is_blank()).count(),
-        chapters: chapters.len(),
-        pages: pages.len(),
-        metadata,
-        skipped,
-        notes,
-        input_bytes,
-        output_bytes: 0,
-    };
-    Ok((summary, output))
+    pub fn added(&self) -> usize {
+        self.next
+    }
+
+    pub fn add(&mut self, index: usize, input_bytes: u64, page: Option<Page>) -> Result<()> {
+        if index < self.next || index >= self.detected.image_names.len() {
+            return Err(Error::new(format!(
+                "page {index} added twice or out of range"
+            )));
+        }
+        self.waiting.insert(index, (input_bytes, page));
+        while let Some((input_bytes, page)) = self.waiting.remove(&self.next) {
+            self.write_next(input_bytes, page)?;
+            self.next += 1;
+        }
+        Ok(())
+    }
+
+    fn write_next(&mut self, input_bytes: u64, page: Option<Page>) -> Result<()> {
+        let index = self.next;
+        let name = &self.detected.image_names[index];
+        self.input_bytes += input_bytes;
+        let Some(page) = page else {
+            self.skipped.push(name.clone());
+            return Ok(());
+        };
+        if let Some(note) = &page.note {
+            self.notes.push(format!("{}: {note}", stem_of(name)));
+        }
+        let id = format!("img{:04}", self.images.len() + 1);
+        let href = format!("images/{id}.{}", page.info.format.extension());
+        self.writer.add_image(&href, &page.bytes)?;
+        self.images.push(EpubImage {
+            id,
+            href,
+            name: stem_of(name),
+            info: page.info,
+        });
+        self.labels
+            .push(self.detected.chapter_labels[index].clone());
+        Ok(())
+    }
+
+    pub fn finish(self) -> Result<(Summary, W)> {
+        if self.next < self.detected.image_names.len() {
+            return Err(Error::new(
+                "the book was finished before every page was added",
+            ));
+        }
+        if self.images.is_empty() {
+            return Err(Error::NoImages);
+        }
+        let infos: Vec<ImageInfo> = self.images.iter().map(|image| image.info).collect();
+        let pages = plan_pages(&infos, &self.layout);
+        let chapters = chapters_for(&pages, &self.labels, &self.title);
+        let identifier = self
+            .metadata
+            .identifier(&format!("{}|{}", self.title, self.images.len()));
+        let output = self.writer.finish(&EpubBook {
+            title: &self.title,
+            language: &self.language,
+            identifier: &identifier,
+            metadata: &self.metadata,
+            right_to_left: self.right_to_left,
+            show_spine: self.show_spine,
+            images: &self.images,
+            pages: &pages,
+            chapters: &chapters,
+        })?;
+        let summary = Summary {
+            output: PathBuf::new(),
+            title: self.title,
+            double_pages: infos.iter().filter(|info| info.is_double_page()).count(),
+            blank_pages: pages.iter().filter(|page| page.is_blank()).count(),
+            chapters: chapters.len(),
+            pages: pages.len(),
+            metadata: self.metadata,
+            skipped: self.skipped,
+            notes: self.notes,
+            input_bytes: self.input_bytes,
+            output_bytes: 0,
+        };
+        Ok((summary, output))
+    }
 }
 
 #[cfg(test)]
@@ -589,10 +666,12 @@ mod tests {
         .unwrap();
         let cancel = AtomicBool::new(false);
         let request = BookRequest {
-            name: "Dorohedoro v01",
-            folder: None,
-            settings: &Settings::default(),
-            overrides: &Metadata::default(),
+            book: BookSpec {
+                name: "Dorohedoro v01",
+                folder: None,
+                settings: &Settings::default(),
+                overrides: &Metadata::default(),
+            },
             processor: &crate::process::Passthrough,
             cancel: &cancel,
         };
@@ -611,6 +690,63 @@ mod tests {
         assert_eq!(report.pages, summary.pages);
         assert_eq!(report.spreads.len(), 1);
         assert!(report.broken().is_empty());
+    }
+
+    #[test]
+    fn pages_added_out_of_order_are_written_in_order() {
+        let mut source = Source::from_input(
+            "Dorohedoro v01.cbz",
+            Box::new(std::io::Cursor::new(comic_in_memory())),
+        )
+        .unwrap();
+        let book = BookSpec {
+            name: "Dorohedoro v01",
+            folder: None,
+            settings: &Settings::default(),
+            overrides: &Metadata::default(),
+        };
+        let mut builder =
+            BookBuilder::start(&mut source, &book, Writer::new(Vec::new()).unwrap()).unwrap();
+        let names = builder.page_names().to_vec();
+        let mut pages = Vec::new();
+        for name in &names {
+            let bytes = source.read_raw(name).unwrap().decode().unwrap();
+            let page = process_page(&crate::process::Passthrough, name.clone(), bytes).unwrap();
+            pages.push(page);
+        }
+        let mut pages: Vec<Option<Option<Page>>> = pages.into_iter().map(Some).collect();
+        for index in [2, 0, 3] {
+            builder
+                .add(index, 10, pages[index].take().unwrap())
+                .unwrap();
+        }
+        assert_eq!(builder.added(), 1);
+        assert!(builder.add(0, 10, None).is_err());
+        builder.add(1, 10, pages[1].take().unwrap()).unwrap();
+        assert_eq!(builder.added(), 4);
+        let (summary, bytes) = builder.finish().unwrap();
+        assert_eq!(summary.input_bytes, 40);
+        let report = crate::check::check_input(Box::new(std::io::Cursor::new(bytes))).unwrap();
+        assert_eq!(report.pages, summary.pages);
+        assert!(report.broken().is_empty());
+    }
+
+    #[test]
+    fn a_book_with_missing_pages_does_not_finish() {
+        let mut source = Source::from_input(
+            "book.cbz",
+            Box::new(std::io::Cursor::new(comic_in_memory())),
+        )
+        .unwrap();
+        let book = BookSpec {
+            name: "book",
+            folder: None,
+            settings: &Settings::default(),
+            overrides: &Metadata::default(),
+        };
+        let builder =
+            BookBuilder::start(&mut source, &book, Writer::new(Vec::new()).unwrap()).unwrap();
+        assert!(builder.finish().is_err());
     }
 
     #[test]

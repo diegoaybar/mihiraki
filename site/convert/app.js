@@ -11,12 +11,9 @@ if (!supported) {
   input.disabled = true;
 }
 
-const workerCount = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 1));
-const idle = [];
+const pageWorkerCount = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 2) - 1));
 const waiting = [];
-const jobs = new Map();
-let nextId = 1;
-let started = 0;
+let busy = false;
 
 function megabytes(bytes) {
   const value = bytes / (1024 * 1024);
@@ -35,60 +32,101 @@ function options() {
   return ["size", "compression", "direction"].map((key) => `${key}=${values.get(key)}`).join("\n");
 }
 
-function startWorker() {
-  const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+function connect(url) {
+  const worker = new Worker(new URL(url, import.meta.url), { type: "module" });
+  const pending = new Map();
+  let nextCall = 1;
+  const rejectAll = (message) => {
+    for (const { reject } of pending.values()) reject(new Error(message));
+    pending.clear();
+  };
   worker.onmessage = ({ data }) => {
-    const job = jobs.get(data.id);
-    if (data.type === "progress") {
-      job.bar.max = data.total;
-      job.bar.value = data.done;
-      job.status.textContent = `Page ${data.done} of ${data.total}`;
-      return;
-    }
-    if (data.type === "done") finish(job, data);
-    if (data.type === "error") fail(job, data.message);
-    release(worker);
+    const call = pending.get(data.call);
+    pending.delete(data.call);
+    if (data.error) call.reject(new Error(data.error));
+    else call.resolve(data.result);
   };
   worker.onerror = (event) => {
     event.preventDefault();
-    for (const job of jobs.values()) {
-      if (job.worker === worker && !job.finished) fail(job, "The converter stopped unexpectedly. The file may be too large for this device.");
-    }
-    worker.terminate();
-    const index = idle.indexOf(worker);
-    if (index >= 0) idle.splice(index, 1);
-    release(startWorker());
+    rejectAll("The converter stopped unexpectedly. The file may be too large for this device.");
   };
-  return worker;
+  return {
+    request(message, transfer = []) {
+      const call = nextCall++;
+      return new Promise((resolve, reject) => {
+        pending.set(call, { resolve, reject });
+        worker.postMessage({ ...message, call }, transfer);
+      });
+    },
+    close() {
+      rejectAll("Stopped.");
+      worker.terminate();
+    },
+  };
 }
 
-function release(worker) {
-  const job = waiting.shift();
-  if (!job) {
-    idle.push(worker);
-    return;
+let pagePool;
+function pool() {
+  if (pagePool) return pagePool;
+  const idle = Array.from({ length: pageWorkerCount }, () => connect("./page-worker.js"));
+  const backlog = [];
+  const release = (worker) => {
+    const next = backlog.shift();
+    if (next) next(worker);
+    else idle.push(worker);
+  };
+  pagePool = {
+    async process(name, bytes, settings) {
+      const worker = idle.pop() ?? (await new Promise((resolve) => backlog.push(resolve)));
+      try {
+        return await worker.request({ name, bytes, options: settings }, [bytes.buffer]);
+      } finally {
+        release(worker);
+      }
+    },
+  };
+  return pagePool;
+}
+
+async function convert(job) {
+  const book = connect("./book-worker.js");
+  const pages = pool();
+  const started = performance.now();
+  try {
+    const total = await book.request({ type: "open", file: job.file, options: job.options });
+    job.bar.max = total;
+    let added = 0;
+    let next = 0;
+    const window = pageWorkerCount * 2;
+    const convertPage = async (index) => {
+      const { name, bytes } = await book.request({ type: "read", index });
+      const inputBytes = bytes.byteLength;
+      const page = await pages.process(name, bytes, job.options);
+      await book.request({ type: "add", index, inputBytes, page }, page ? [page.bytes.buffer] : []);
+      added += 1;
+      job.bar.value = added;
+      job.status.textContent = `Page ${added} of ${total}`;
+    };
+    const lane = async () => {
+      while (next < total) await convertPage(next++);
+    };
+    await Promise.all(Array.from({ length: Math.min(window, total) }, lane));
+    job.status.textContent = "Checking the book…";
+    const result = await book.request({ type: "finish" });
+    finish(job, result, (performance.now() - started) / 1000);
+  } finally {
+    book.close();
   }
-  run(worker, job);
 }
 
-function run(worker, job) {
-  job.worker = worker;
-  job.item.classList.add("working");
-  job.status.textContent = "Reading pages…";
-  worker.postMessage({ id: job.id, file: job.file, options: job.options });
-}
-
-function finish(job, { epub, summary, seconds }) {
-  job.finished = true;
+function finish(job, { epub, summary }, seconds) {
   job.item.classList.remove("working");
   job.item.classList.add("done");
   job.bar.remove();
   const saved = 1 - summary.output_bytes / job.file.size;
-  const name = `${summary.title}.epub`;
-  const blob = new Blob([epub], { type: "application/epub+zip" });
   const link = element("a", "button primary", "Download EPUB");
-  link.href = URL.createObjectURL(blob);
-  link.download = name;
+  link.href = URL.createObjectURL(new Blob([epub], { type: "application/epub+zip" }));
+  link.download = `${summary.title}.epub`;
   const checked = summary.broken_spreads === 0 ? "every spread opens whole" : `${summary.broken_spreads} spreads split`;
   const change = saved >= 0 ? `${Math.round(saved * 100)}% less` : `${Math.round(-saved * 100)}% larger`;
   job.status.textContent = `${summary.pages} pages · ${megabytes(job.file.size)} → ${megabytes(summary.output_bytes)} (${change}) · ${checked} · ${seconds.toFixed(0)} s`;
@@ -99,11 +137,26 @@ function finish(job, { epub, summary, seconds }) {
 }
 
 function fail(job, message) {
-  job.finished = true;
   job.item.classList.remove("working");
   job.item.classList.add("failed");
   job.bar.remove();
   job.status.textContent = message;
+}
+
+async function drain() {
+  if (busy) return;
+  busy = true;
+  while (waiting.length) {
+    const job = waiting.shift();
+    job.item.classList.add("working");
+    job.status.textContent = "Reading pages…";
+    try {
+      await convert(job);
+    } catch (error) {
+      fail(job, error.message || String(error));
+    }
+  }
+  busy = false;
 }
 
 function add(files) {
@@ -123,16 +176,9 @@ function add(files) {
       bar.remove();
       continue;
     }
-    const job = { id: nextId++, file, options: options(), item, status, bar, actions, finished: false };
-    jobs.set(job.id, job);
-    let worker = idle.pop();
-    if (!worker && started < workerCount) {
-      started += 1;
-      worker = startWorker();
-    }
-    if (worker) run(worker, job);
-    else waiting.push(job);
+    waiting.push({ file, options: options(), item, status, bar, actions });
   }
+  drain();
 }
 
 input.addEventListener("change", () => {
