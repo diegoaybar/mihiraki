@@ -19,10 +19,13 @@
 
 <p align="center">
   <a href="https://github.com/diegoaybar/mihiraki/releases/latest/download/Mihiraki-macos.dmg"><img src="docs/download-macos.svg" height="64" alt="Download for macOS"></a>
+  &nbsp;
+  <a href="https://diegoaybar.github.io/mihiraki/convert/"><img src="docs/convert-online.svg" height="64" alt="Convert in your browser"></a>
 </p>
 
 <p align="center">
   <a href="https://diegoaybar.github.io/mihiraki/"><b>Website</b></a> ·
+  <a href="https://diegoaybar.github.io/mihiraki/convert/"><b>Convert online</b></a> ·
   <a href="#download"><b>Download</b></a> ·
   <a href="#features">Features</a> ·
   <a href="#how-it-works">How it works</a> ·
@@ -43,7 +46,7 @@
 
 **🪶 A sixth of the space.** A 360 MB PDF becomes a 59 MB book, and the pages still look like the original. Choose JPEG to convert a volume in seconds, or AVIF for books a quarter to a third smaller again.
 
-**🔒 Yours, on your Mac.** No account and no cloud. Your files are read and written on your Mac, and nothing goes over the network unless you ask AniList to fill in a series' details.
+**🔒 Yours, on your device.** No account and no cloud. Use the Mac app, or [convert right in your browser](https://diegoaybar.github.io/mihiraki/convert/) on any computer, iPhone or iPad: the engine runs on your device and your files are never uploaded. The only thing that goes over the network is an AniList lookup, if you ask for one.
 
 ## Features
 
@@ -113,6 +116,12 @@ Every default was measured on real volumes, not guessed. [ARCHITECTURE.md](ARCHI
 
 ## Download
 
+### In your browser
+
+Open **[diegoaybar.github.io/mihiraki/convert](https://diegoaybar.github.io/mihiraki/convert/)**, drop CBZ or PDF files, and download the books. It works in recent Safari, Chrome, Edge and Firefox, on Mac, Windows, Linux, iPhone, iPad and Android. The engine is the same Rust code compiled to WebAssembly: same page pairing, same JPEG settings, and every book is checked before you download it. It runs on one core per book, so the Mac app is faster, and AVIF, CBR, CB7 and AniList details are only in the app.
+
+### The Mac app
+
 <p align="center">
   <a href="https://github.com/diegoaybar/mihiraki/releases/latest/download/Mihiraki-macos.dmg"><img src="docs/download-macos.svg" height="64" alt="Download for macOS"></a>
 </p>
@@ -179,6 +188,7 @@ Whole volumes at 70% size, on two CPU cores. SSIM compares each optimized page w
 - [x] Compare view with SSIM and PSNR
 - [x] AVIF pages
 - [x] Universal app for Apple Silicon and Intel, as a disk image
+- [x] Convert in the browser, with nothing to install
 - [ ] Signed and notarized by Apple
 - [ ] Homebrew cask
 - [ ] More languages

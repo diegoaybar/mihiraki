@@ -13,6 +13,14 @@ cargo test --workspace     # also the window app (macOS, or Linux with WebKitGTK
 gui/make-app.sh            # builds gui/Mihiraki.app
 ```
 
+The browser converter needs the `wasm32-wasip1` target and [wasi-sdk](https://github.com/WebAssembly/wasi-sdk/releases):
+
+```sh
+rustup target add wasm32-wasip1
+WASI_SDK_PATH=/path/to/wasi-sdk web/build.sh   # writes site/convert/mihiraki.wasm
+python3 -m http.server --directory site         # then open http://localhost:8000/convert/
+```
+
 ## Before opening a pull request
 
 ```sh

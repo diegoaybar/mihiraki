@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Convert in the browser** at `diegoaybar.github.io/mihiraki/convert/`: Mihiraki's engine compiled to WebAssembly converts CBZ, ZIP and PDF files on your own device, on Mac, Windows, Linux, iPhone, iPad and Android. Nothing is uploaded. Same page pairing, same JPEG settings, and every book is checked before you download it.
+
+### Changed
+- The core reads archives and PDFs from any seekable input and writes EPUBs to any writer, and converts pages in order without threads when only one core is available.
+- AVIF is an optional `imaging` feature (on by default).
+
 ## 0.4.0
 
 ### Added

@@ -90,7 +90,8 @@ function finish(job, { epub, summary, seconds }) {
   link.href = URL.createObjectURL(blob);
   link.download = name;
   const checked = summary.broken_spreads === 0 ? "every spread opens whole" : `${summary.broken_spreads} spreads split`;
-  job.status.textContent = `${summary.pages} pages · ${megabytes(job.file.size)} → ${megabytes(summary.output_bytes)} (${Math.round(saved * 100)}% less) · ${checked} · ${seconds.toFixed(0)} s`;
+  const change = saved >= 0 ? `${Math.round(saved * 100)}% less` : `${Math.round(-saved * 100)}% larger`;
+  job.status.textContent = `${summary.pages} pages · ${megabytes(job.file.size)} → ${megabytes(summary.output_bytes)} (${change}) · ${checked} · ${seconds.toFixed(0)} s`;
   job.actions.append(link);
   if (summary.skipped.length) {
     job.item.append(element("p", "queue-note", `${summary.skipped.length} files were not pages and were left out.`));

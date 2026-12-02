@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 64" width="300" height="64" font-family="-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif">
+  <rect x="1" y="1" width="298" height="62" rx="15" fill="#1f1b27" stroke="#9b6bff" stroke-opacity=".6" stroke-width="2"/>
+  <g fill="none" stroke="#b9a0ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="25" y="20" width="26" height="22" rx="4"/>
+    <path d="M25 27h26"/>
+  </g>
+  <text x="66" y="30" font-size="18" font-weight="700" fill="#f4f1fa">Convert in your browser</text>
+  <text x="66" y="48" font-size="12.5" fill="#f4f1fa" fill-opacity=".7">Any device · nothing uploaded</text>
+</svg>

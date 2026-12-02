@@ -7,6 +7,7 @@ cli ──┐
       ├──> imaging ──> core
 gui ──┤                 ^
       └──> anilist ─────┘
+web ─────> imaging ──> core
 ```
 
 | Crate | Depends on | Job |
@@ -16,6 +17,7 @@ gui ──┤                 ^
 | `anilist` | `core`, the system `curl` | AniList search and series details, cached on disk |
 | `cli` | all three | The `mihiraki` command |
 | `gui` | all three, `dioxus` (desktop), `rfd`, `tw_merge` | The window app |
+| `web` | `core`, `imaging` without AVIF | The converter compiled to WebAssembly for `site/convert/` |
 
 The core has no outside libraries, so it builds anywhere in seconds. It's also where all the rules about EPUBs and Apple Books live. Libraries are added only at the edges, where they're needed: mozjpeg and rav1e for images, Dioxus for the window, rfd for file pickers. `anilist` calls the `curl` that ships with macOS instead of pulling in an HTTP and TLS stack.
 
@@ -107,6 +109,17 @@ At equal SSIM the trellis encoder is 5–9% smaller (Black Jack and Made in Abys
 
 **Book IDs are stable.** The EPUB identifier is a version 5 UUID built from the series and volume (`metadata.rs`, SHA-1 in `sha1.rs`). Apple Books can therefore recognize a re-converted volume as the same book.
 
+## The browser converter
+
+`site/convert/` runs the same engine with nothing to install and nothing uploaded. `web/build.sh` compiles the `web` crate to `wasm32-wasip1` with [wasi-sdk](https://github.com/WebAssembly/wasi-sdk) (mozjpeg is C, and wasi-sdk supplies the C library it needs); the Website workflow builds it and publishes it with the site.
+
+- **Reading:** the browser's `File` is read in slices with `FileReaderSync` inside a Web Worker, through `source::Input` (any `Read + Seek`). A 400 MB PDF is never copied into memory as a whole.
+- **Writing:** `epub::Writer` takes any `Write`, so the book is built in memory, read back by `check::check_input`, and handed to the page with a summary.
+- **No threads:** WebAssembly has one core here, so `for_each_processed` runs pages in order without spawning threads. The page converts several books at once with up to three workers instead.
+- **No wasm-bindgen:** the boundary is four imported functions (`read_input`, `progress`, `finished`, `failed`) and three exports. `site/convert/engine.js` provides them and the few WASI calls the standard library makes (clock, random numbers, standard error), and is shared with the Node test in CI.
+- **JPEG only:** AVIF is an optional `imaging` feature that the web build leaves out. rav1e without its assembly would take several seconds a page, and AVIF only opens in Apple Books. CBR and CB7 need `tar`, and AniList needs `curl`, so both stay in the apps.
+- **Panics abort:** WebAssembly is built with `panic = "abort"` (the `web` profile), so a page that would be kept with a note in the app stops the conversion in the browser, and the page shows the error.
+
 ## The window
 
 `gui` is a [Dioxus](https://dioxuslabs.com) desktop app (system WebView) styled with [Rust/UI](https://rust-ui.com) components and Tailwind CSS. It is the only crate without `unsafe_code = "forbid"`, because Dioxus macros expand into its code; it has no unsafe code of its own.
@@ -128,3 +141,6 @@ At equal SSIM the trellis encoder is 5–9% smaller (Black Jack and Made in Abys
 - `core/src/names.rs`: real scan names, including chapter titles and the publisher.
 - `imaging/src/lib.rs`: resizing, single-channel output, untouched low-quality pages, and damaged JPEGs.
 - `anilist/src/lib.rs`: parsing real-shaped AniList responses, spoiler tags filtered out, and the disk cache.
+- `core/src/book.rs`: a whole book converted from memory to memory and checked, and pages processed in order without threads.
+
+CI also builds the WebAssembly converter, converts a generated book with it in Node and on the website in headless Chrome, and checks the result with the native command.
