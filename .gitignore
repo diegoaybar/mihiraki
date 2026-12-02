@@ -11,3 +11,4 @@
 *.pdf
 *.zip
 *.tar.gz
+/site/convert/mihiraki.wasm

@@ -2360,6 +2360,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "mihiraki-web"
+version = "0.4.0"
+dependencies = [
+ "mihiraki-core",
+ "mihiraki-imaging",
+]
+
+[[package]]
 name = "minimal-lexical"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

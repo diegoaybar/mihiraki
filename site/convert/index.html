@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Convert manga for Apple Books in your browser · Mihiraki</title>
+  <meta name="description" content="Turn CBZ and PDF manga into Apple Books EPUBs right in your browser. Spreads open together, books take about 85% less space, and your files never leave your device.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#121016">
+  <meta property="og:title" content="Mihiraki in your browser">
+  <meta property="og:description" content="Convert manga for Apple Books right in your browser. Nothing is uploaded.">
+  <meta property="og:image" content="../assets/icon-256.png">
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-brands/css/uicons-brands.css">
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-rounded/css/uicons-regular-rounded.css">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="../" aria-label="Mihiraki home">
+        <img src="../assets/icon-256.png" width="30" height="30" alt="">
+        <span>Mihiraki</span>
+      </a>
+      <nav aria-label="Sections">
+        <a href="../#spreads">Spreads</a>
+        <a href="../#inside">How it works</a>
+        <a href="../#download">Download for Mac</a>
+        <a class="nav-github" data-repo href="https://github.com/search?q=mihiraki&amp;type=repositories">
+          <i class="fi fi-brands-github" aria-hidden="true"></i>
+          GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="converter">
+    <section class="converter-intro" aria-labelledby="converter-title">
+      <h1 id="converter-title">Convert in your browser.</h1>
+      <p class="lede">Drop CBZ or PDF manga here and get Apple Books EPUBs back: spreads that open whole, about 85% less space. Everything runs on this device. Your files are never uploaded.</p>
+    </section>
+
+    <section class="converter-panel" aria-label="Converter">
+      <label class="dropzone" for="files" data-dropzone>
+        <input id="files" type="file" accept=".cbz,.zip,.pdf" multiple>
+        <i class="fi fi-rr-folder-open" aria-hidden="true"></i>
+        <strong>Choose CBZ or PDF files</strong>
+        <span>or drop them here. Several at once is fine.</span>
+      </label>
+
+      <form class="converter-options" aria-label="Options">
+        <label>
+          <span>Page size</span>
+          <select name="size">
+            <option value="70" selected>70% (recommended)</option>
+            <option value="80">80%</option>
+            <option value="60">60%, smallest</option>
+            <option value="original">Original pages</option>
+          </select>
+        </label>
+        <label>
+          <span>Compression</span>
+          <select name="compression">
+            <option value="compact" selected>Compact</option>
+            <option value="balanced">Balanced</option>
+            <option value="quality">Quality</option>
+          </select>
+        </label>
+        <label>
+          <span>Reading direction</span>
+          <select name="direction">
+            <option value="auto" selected>Automatic</option>
+            <option value="rtl">Right to left (manga)</option>
+            <option value="ltr">Left to right (comics)</option>
+          </select>
+        </label>
+      </form>
+
+      <ol class="queue" data-queue aria-live="polite"></ol>
+      <p class="converter-note" data-unsupported hidden>This browser can't run the converter. Try a recent Safari, Chrome, Edge or Firefox.</p>
+    </section>
+
+    <section class="converter-facts" aria-label="Good to know">
+      <ul>
+        <li><i class="fi fi-rr-lock" aria-hidden="true"></i><span><strong>Private.</strong> The converter is Mihiraki's Rust engine compiled to WebAssembly. It reads your file in place and builds the book in memory.</span></li>
+        <li><i class="fi fi-rr-book-open-cover" aria-hidden="true"></i><span><strong>Same books as the Mac app.</strong> Same page pairing, same mozjpeg settings, and every book is checked before you download it.</span></li>
+        <li><i class="fi fi-rr-mobile-notch" aria-hidden="true"></i><span><strong>Works on iPhone and iPad.</strong> Convert in Safari, open the download and choose Books.</span></li>
+        <li><i class="fi fi-rr-rocket-lake" aria-hidden="true"></i><span><strong>Want AVIF, CBR or AniList details?</strong> Those are in the <a href="../#download">Mac app</a>, which is also several times faster.</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p><strong>Mihiraki</strong> is free software under the ISC license.</p>
+      <p>Not affiliated with Apple. Apple Books is a trademark of Apple Inc.</p>
+      <p class="footer-links"><a data-repo href="https://github.com/search?q=mihiraki&amp;type=repositories">Source code</a><a data-issues href="https://github.com/search?q=mihiraki&amp;type=repositories">Report a problem</a></p>
+    </div>
+  </footer>
+
+  <script src="../main.js" defer></script>
+  <script src="app.js" type="module"></script>
+</body>
+</html>

@@ -1,3 +1,4 @@
+#[cfg(feature = "avif")]
 mod avif;
 mod codec;
 mod compare;
@@ -26,6 +27,7 @@ pub struct Optimizer {
     mode: ImageMode,
     format: PageFormat,
     quality: u8,
+    #[cfg(feature = "avif")]
     avif_quantizer: u8,
     denoise: bool,
     thorough: bool,
@@ -48,6 +50,7 @@ impl Optimizer {
             mode: settings.image_mode,
             format: settings.page_format,
             quality: settings.compression.jpeg_quality(),
+            #[cfg(feature = "avif")]
             avif_quantizer: settings.compression.avif_quantizer(),
             denoise: settings.denoise,
             thorough: settings.extra_compression,
@@ -124,8 +127,11 @@ impl Optimizer {
         match self.format {
             PageFormat::Jpeg => codec::encode(image, self.quality, self.thorough)
                 .map(|bytes| (bytes, ImageFormat::Jpeg, None)),
+            #[cfg(feature = "avif")]
             PageFormat::Avif => avif::encode(image, self.avif_quantizer)
                 .map(|encoded| (encoded.bytes, ImageFormat::Avif, Some(encoded.luma))),
+            #[cfg(not(feature = "avif"))]
+            PageFormat::Avif => Err("AVIF is not part of this build".to_string()),
         }
     }
 
@@ -276,6 +282,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "avif")]
     #[test]
     fn avif_output_is_scaled_and_smaller_than_the_source() {
         let optimizer = Optimizer::new(&Settings {
@@ -295,6 +302,7 @@ mod tests {
         assert!(page.bytes.len() < source_bytes);
     }
 
+    #[cfg(feature = "avif")]
     #[test]
     fn small_jpegs_are_still_converted_for_avif() {
         let optimizer = Optimizer::new(&Settings {

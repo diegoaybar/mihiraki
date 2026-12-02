@@ -5,6 +5,7 @@ use std::path::Path;
 use crate::crc32;
 use crate::error::{Error, Result};
 use crate::inflate::inflate;
+use crate::source::Input;
 
 const LOCAL_HEADER: u32 = 0x0403_4b50;
 const CENTRAL_HEADER: u32 = 0x0201_4b50;
@@ -53,14 +54,17 @@ impl ZipEntry {
 }
 
 pub struct ZipReader {
-    file: File,
+    file: Box<dyn Input>,
     entries: Vec<ZipEntry>,
 }
 
 impl ZipReader {
     pub fn open(path: &Path) -> Result<Self> {
-        let mut file = File::open(path)?;
-        let length = file.metadata()?.len();
+        Self::from_input(Box::new(File::open(path)?))
+    }
+
+    pub fn from_input(mut file: Box<dyn Input>) -> Result<Self> {
+        let length = file.seek(SeekFrom::End(0))?;
         let tail_length = length.min(65_557);
         let tail_start = length - tail_length;
         let mut tail = vec![0u8; tail_length as usize];

@@ -25,6 +25,36 @@ jobs:
       - run: cargo clippy --all-targets
       - run: cargo test
 
+  web:
+    name: Browser converter
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-wasip1
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install wasi-sdk
+        run: |
+          curl -sSfL "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-${WASI_SDK}/wasi-sdk-${WASI_SDK}.0-x86_64-linux.tar.gz" | tar -xz -C "$RUNNER_TEMP"
+          echo "WASI_SDK_PATH=$RUNNER_TEMP/wasi-sdk-${WASI_SDK}.0-x86_64-linux" >> "$GITHUB_ENV"
+        env:
+          WASI_SDK: "34"
+      - name: Build the WebAssembly converter
+        run: web/build.sh
+      - name: Convert a book in Node and check it with the command
+        run: |
+          sudo apt-get update && sudo apt-get install -y nasm
+          cargo build --release -p mihiraki
+          node web/tests/make-book.mjs test-book
+          (cd test-book && zip -q -0 ../test.cbz *.png)
+          node web/tests/convert.mjs site/convert/mihiraki.wasm test.cbz test.epub
+          target/release/mihiraki --check test.epub
+          ls -l test.cbz test.epub
+
   app:
     name: macOS app
     runs-on: macos-latest

@@ -3,6 +3,7 @@ use std::path::Path;
 
 use crate::error::{Error, Result};
 use crate::plan::view_number;
+use crate::source::Input;
 use crate::zip::ZipReader;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -252,9 +253,15 @@ fn is_spread_pair(first: &PageInfo, second: &PageInfo) -> bool {
 }
 
 pub fn check_epub(path: &Path) -> Result<Report> {
-    let mut epub = Epub {
-        reader: ZipReader::open(path)?,
-    };
+    check_reader(ZipReader::open(path)?)
+}
+
+pub fn check_input(input: Box<dyn Input>) -> Result<Report> {
+    check_reader(ZipReader::from_input(input)?)
+}
+
+fn check_reader(reader: ZipReader) -> Result<Report> {
+    let mut epub = Epub { reader };
     let container = epub.text("META-INF/container.xml")?;
     let package_path = tags(&container, "rootfile")
         .into_iter()
