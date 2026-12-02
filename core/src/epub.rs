@@ -1,5 +1,5 @@
 use std::fs::File;
-use std::io::BufWriter;
+use std::io::{BufWriter, Write};
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -60,20 +60,22 @@ pub struct EpubBook<'a> {
     pub chapters: &'a [Chapter],
 }
 
-pub struct Writer {
-    zip: ZipWriter<BufWriter<File>>,
+pub struct Writer<W: Write> {
+    zip: ZipWriter<W>,
     stamp: Timestamp,
 }
 
-impl Writer {
-    pub fn create(path: &Path) -> Result<Writer> {
-        let stamp = timestamp_now();
+impl Writer<BufWriter<File>> {
+    pub fn create(path: &Path) -> Result<Self> {
         let file = File::create(path).map_err(|error| Error::from(error).at(path))?;
-        let mut zip = ZipWriter::new(
-            BufWriter::with_capacity(1 << 20, file),
-            stamp.dos_time,
-            stamp.dos_date,
-        );
+        Self::new(BufWriter::with_capacity(1 << 20, file))
+    }
+}
+
+impl<W: Write> Writer<W> {
+    pub fn new(output: W) -> Result<Self> {
+        let stamp = timestamp_now();
+        let mut zip = ZipWriter::new(output, stamp.dos_time, stamp.dos_date);
         zip.add_stored("mimetype", b"application/epub+zip")?;
         zip.add_stored("META-INF/container.xml", CONTAINER_XML.as_bytes())?;
         zip.add_stored(
@@ -88,7 +90,7 @@ impl Writer {
         self.zip.add_stored(&format!("OEBPS/{href}"), bytes)
     }
 
-    pub fn finish(mut self, book: &EpubBook) -> Result<()> {
+    pub fn finish(mut self, book: &EpubBook) -> Result<W> {
         for (index, page) in book.pages.iter().enumerate() {
             let xhtml = page_xhtml(&book.images[page.image], page.kind);
             self.zip.add_stored(
@@ -102,8 +104,9 @@ impl Writer {
             "OEBPS/content.opf",
             content_opf(book, &self.stamp.iso).as_bytes(),
         )?;
-        self.zip.finish()?;
-        Ok(())
+        let mut output = self.zip.finish()?;
+        output.flush()?;
+        Ok(output)
     }
 }
 

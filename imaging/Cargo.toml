@@ -13,8 +13,12 @@ categories.workspace = true
 mihiraki-core.workspace = true
 mozjpeg = "0.10"
 image-webp = "0.2"
-rav1e = { version = "0.8", default-features = false, features = ["asm"] }
-avif-serialize = "0.8"
+rav1e = { version = "0.8", default-features = false, features = ["asm"], optional = true }
+avif-serialize = { version = "0.8", optional = true }
+
+[features]
+default = ["avif"]
+avif = ["dep:rav1e", "dep:avif-serialize"]
 
 [lints]
 workspace = true

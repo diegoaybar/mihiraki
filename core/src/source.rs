@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 use std::fs;
+use std::io::{Read, Seek};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::thread;
@@ -84,6 +85,10 @@ enum Storage {
     },
 }
 
+pub trait Input: Read + Seek + Send {}
+
+impl<T: Read + Seek + Send> Input for T {}
+
 pub struct Source {
     storage: Storage,
     images: Vec<String>,
@@ -97,20 +102,9 @@ impl Source {
         }
         let extension = extension_of(&path.to_string_lossy());
         if ZIP_EXTENSIONS.contains(&extension.as_str()) {
-            Self::from_zip(path)
+            Self::from_zip(ZipReader::open(path)?)
         } else if extension == "pdf" {
-            let pdf = Pdf::open(path)?;
-            let images = pdf.images.iter().map(|image| image.name.clone()).collect();
-            let pages = pdf
-                .images
-                .iter()
-                .map(|image| (image.name.clone(), image.clone()))
-                .collect();
-            Ok(Source {
-                storage: Storage::Pdf { pdf, pages },
-                images,
-                comic_info: None,
-            })
+            Ok(Self::from_pdf(Pdf::open(path)?))
         } else if TAR_EXTENSIONS.contains(&extension.as_str()) {
             let temp = TempDir::create()?;
             let status = Command::new("tar")
@@ -134,8 +128,32 @@ impl Source {
         }
     }
 
-    fn from_zip(path: &Path) -> Result<Self> {
-        let reader = ZipReader::open(path)?;
+    pub fn from_input(name: &str, input: Box<dyn Input>) -> Result<Self> {
+        let extension = extension_of(name);
+        if ZIP_EXTENSIONS.contains(&extension.as_str()) {
+            Self::from_zip(ZipReader::from_input(input)?)
+        } else if extension == "pdf" {
+            Ok(Self::from_pdf(Pdf::from_input(input)?))
+        } else {
+            Err(Error::new("unsupported input type"))
+        }
+    }
+
+    fn from_pdf(pdf: Pdf) -> Self {
+        let images = pdf.images.iter().map(|image| image.name.clone()).collect();
+        let pages = pdf
+            .images
+            .iter()
+            .map(|image| (image.name.clone(), image.clone()))
+            .collect();
+        Source {
+            storage: Storage::Pdf { pdf, pages },
+            images,
+            comic_info: None,
+        }
+    }
+
+    fn from_zip(reader: ZipReader) -> Result<Self> {
         let entries: HashMap<String, ZipEntry> = reader
             .entries()
             .iter()
@@ -273,6 +291,9 @@ impl RawPage {
 }
 
 pub fn parallelism() -> usize {
+    if cfg!(target_family = "wasm") {
+        return 1;
+    }
     thread::available_parallelism()
         .map(|n| n.get())
         .unwrap_or(4)

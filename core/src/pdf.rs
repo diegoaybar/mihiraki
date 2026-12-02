@@ -6,6 +6,7 @@ use std::path::Path;
 use crate::crc32;
 use crate::error::{Error, Result};
 use crate::inflate::inflate;
+use crate::source::Input;
 
 #[derive(Clone, Debug, PartialEq)]
 enum Value {
@@ -362,7 +363,7 @@ struct Object {
 }
 
 pub struct Pdf {
-    file: File,
+    file: Box<dyn Input>,
     size: u64,
     locations: HashMap<u32, Location>,
     packed: HashMap<u32, Vec<(u32, Value)>>,
@@ -375,10 +376,11 @@ pub struct Pdf {
 impl Pdf {
     pub fn open(path: &Path) -> Result<Self> {
         let file = File::open(path).map_err(|error| Error::from(error).at(path))?;
-        let size = file
-            .metadata()
-            .map_err(|error| Error::from(error).at(path))?
-            .len();
+        Self::from_input(Box::new(file))
+    }
+
+    pub fn from_input(mut file: Box<dyn Input>) -> Result<Self> {
+        let size = file.seek(SeekFrom::End(0))?;
         let mut pdf = Pdf {
             file,
             size,

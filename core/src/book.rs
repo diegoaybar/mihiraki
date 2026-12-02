@@ -1,5 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
+use std::io::Write;
 use std::panic::{self, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -140,13 +141,17 @@ pub fn detect(input: &Path) -> Result<Detected> {
 }
 
 pub fn detect_in(source: &mut Source, input: &Path) -> Result<Detected> {
+    detect_named(source, &book_name(input), input.parent())
+}
+
+pub fn detect_named(source: &mut Source, name: &str, folder: Option<&Path>) -> Result<Detected> {
     let image_names = source.images().to_vec();
     if image_names.is_empty() {
         return Err(Error::NoImages);
     }
     let stems: Vec<String> = image_names.iter().map(|name| stem_of(name)).collect();
     let analysis = names::analyze_pages(&stems);
-    let archive = names::parse_book_name(&book_name(input), input.parent());
+    let archive = names::parse_book_name(name, folder);
 
     let comic_info = source.comic_info()?;
     let mut metadata = comic_info
@@ -252,6 +257,9 @@ fn for_each_processed(
     mut consume: impl FnMut(usize, u64, Option<Page>) -> Result<()>,
 ) -> Result<()> {
     let workers = parallelism().min(names.len()).max(1);
+    if workers == 1 {
+        return process_in_order(source, names, processor, cancel, consume);
+    }
     let window = workers * 3;
     let (job_tx, job_rx) = mpsc::sync_channel::<(usize, RawPage)>(workers);
     let job_rx = Mutex::new(job_rx);
@@ -350,6 +358,28 @@ fn for_each_processed(
     })
 }
 
+fn process_in_order(
+    source: &mut Source,
+    names: &[String],
+    processor: &dyn PageProcessor,
+    cancel: &AtomicBool,
+    mut consume: impl FnMut(usize, u64, Option<Page>) -> Result<()>,
+) -> Result<()> {
+    for (index, name) in names.iter().enumerate() {
+        if cancel.load(Ordering::Relaxed) {
+            return Err(Error::Cancelled);
+        }
+        let bytes = source.read_raw(name)?.decode()?;
+        let input_bytes = bytes.len() as u64;
+        consume(
+            index,
+            input_bytes,
+            process_page(processor, name.clone(), bytes)?,
+        )?;
+    }
+    Ok(())
+}
+
 pub fn convert(
     request: &ConvertRequest,
     progress: &mut dyn FnMut(usize, usize),
@@ -375,20 +405,47 @@ fn write_book(
     destination: &Path,
     progress: &mut dyn FnMut(usize, usize),
 ) -> Result<Summary> {
-    let mut source = Source::open(request.input)?;
-    let detected = detect_in(&mut source, request.input)?;
+    let source = Source::open(request.input)?;
+    let book = BookRequest {
+        name: &book_name(request.input),
+        folder: request.input.parent(),
+        settings: request.settings,
+        overrides: request.overrides,
+        processor: request.processor,
+        cancel: request.cancel,
+    };
+    let (mut summary, _) = write_epub(source, &book, Writer::create(destination)?, progress)?;
+    summary.output = destination.to_path_buf();
+    Ok(summary)
+}
+
+pub struct BookRequest<'a> {
+    pub name: &'a str,
+    pub folder: Option<&'a Path>,
+    pub settings: &'a Settings,
+    pub overrides: &'a Metadata,
+    pub processor: &'a dyn PageProcessor,
+    pub cancel: &'a AtomicBool,
+}
+
+pub fn write_epub<W: Write>(
+    mut source: Source,
+    request: &BookRequest,
+    mut writer: Writer<W>,
+    progress: &mut dyn FnMut(usize, usize),
+) -> Result<(Summary, W)> {
+    let detected = detect_named(&mut source, request.name, request.folder)?;
     let mut metadata = request.overrides.clone();
     metadata.merge_missing(&detected.metadata);
 
     let settings = request.settings;
     let right_to_left = settings.direction.resolve(metadata.right_to_left);
-    let title = metadata.display_title(&book_name(request.input));
+    let title = metadata.display_title(request.name);
     let language = metadata
         .language
         .clone()
         .unwrap_or_else(|| settings.language.clone());
 
-    let mut writer = Writer::create(destination)?;
     let mut images: Vec<EpubImage> = Vec::new();
     let mut labels: Vec<Option<String>> = Vec::new();
     let mut skipped = Vec::new();
@@ -441,7 +498,7 @@ fn write_book(
     let pages = plan_pages(&infos, &layout);
     let chapters = chapters_for(&pages, &labels, &title);
     let identifier = metadata.identifier(&format!("{title}|{}", images.len()));
-    writer.finish(&EpubBook {
+    let output = writer.finish(&EpubBook {
         title: &title,
         language: &language,
         identifier: &identifier,
@@ -453,8 +510,8 @@ fn write_book(
         chapters: &chapters,
     })?;
 
-    Ok(Summary {
-        output: destination.to_path_buf(),
+    let summary = Summary {
+        output: PathBuf::new(),
         title,
         double_pages: infos.iter().filter(|info| info.is_double_page()).count(),
         blank_pages: pages.iter().filter(|page| page.is_blank()).count(),
@@ -465,7 +522,8 @@ fn write_book(
         notes,
         input_bytes,
         output_bytes: 0,
-    })
+    };
+    Ok((summary, output))
 }
 
 #[cfg(test)]
@@ -503,6 +561,87 @@ mod tests {
         }];
         let chapters = chapters_for(&pages, &[None], "Made in Abyss Vol. 02");
         assert_eq!(chapters[0].label, "Made in Abyss Vol. 02");
+    }
+
+    fn png_header(width: u32, height: u32) -> Vec<u8> {
+        let mut bytes = b"\x89PNG\r\n\x1a\n\0\0\0\x0dIHDR".to_vec();
+        bytes.extend_from_slice(&width.to_be_bytes());
+        bytes.extend_from_slice(&height.to_be_bytes());
+        bytes.extend_from_slice(&[8, 0, 0, 0, 0, 0, 0, 0, 0]);
+        bytes
+    }
+
+    fn comic_in_memory() -> Vec<u8> {
+        let mut zip = crate::zip::ZipWriter::new(Vec::new(), 0, 0x21);
+        zip.add_stored("p001.png", &png_header(800, 1200)).unwrap();
+        zip.add_stored("p002.png", &png_header(800, 1200)).unwrap();
+        zip.add_stored("p003.png", &png_header(1600, 1200)).unwrap();
+        zip.add_stored("p004.png", &png_header(800, 1200)).unwrap();
+        zip.finish().unwrap()
+    }
+
+    #[test]
+    fn books_convert_from_memory_to_memory() {
+        let source = Source::from_input(
+            "Dorohedoro v01.cbz",
+            Box::new(std::io::Cursor::new(comic_in_memory())),
+        )
+        .unwrap();
+        let cancel = AtomicBool::new(false);
+        let request = BookRequest {
+            name: "Dorohedoro v01",
+            folder: None,
+            settings: &Settings::default(),
+            overrides: &Metadata::default(),
+            processor: &crate::process::Passthrough,
+            cancel: &cancel,
+        };
+        let mut steps = Vec::new();
+        let (summary, bytes) = write_epub(
+            source,
+            &request,
+            Writer::new(Vec::new()).unwrap(),
+            &mut |done, total| steps.push((done, total)),
+        )
+        .unwrap();
+        assert_eq!(summary.title, "Dorohedoro Vol. 01");
+        assert_eq!(summary.double_pages, 1);
+        assert_eq!(steps.last(), Some(&(4, 4)));
+        let report = crate::check::check_input(Box::new(std::io::Cursor::new(bytes))).unwrap();
+        assert_eq!(report.pages, summary.pages);
+        assert_eq!(report.spreads.len(), 1);
+        assert!(report.broken().is_empty());
+    }
+
+    #[test]
+    fn pages_come_out_in_order_without_threads() {
+        let mut source = Source::from_input(
+            "book.cbz",
+            Box::new(std::io::Cursor::new(comic_in_memory())),
+        )
+        .unwrap();
+        let names = source.images().to_vec();
+        let mut seen = Vec::new();
+        process_in_order(
+            &mut source,
+            &names,
+            &crate::process::Passthrough,
+            &AtomicBool::new(false),
+            |index, _, page| {
+                seen.push((index, page.map(|page| page.info.width)));
+                Ok(())
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            seen,
+            vec![
+                (0, Some(800)),
+                (1, Some(800)),
+                (2, Some(1600)),
+                (3, Some(800))
+            ]
+        );
     }
 
     #[test]
