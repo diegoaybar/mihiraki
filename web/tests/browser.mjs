@@ -21,7 +21,8 @@ try {
     status: item.querySelector(".queue-status").textContent,
     download: item.querySelector("a[download]")?.getAttribute("download") ?? null,
   }));
-  console.log(JSON.stringify({ ...result, errors }));
+  const cores = await page.evaluate(() => navigator.hardwareConcurrency);
+  console.log(JSON.stringify({ ...result, cores, errors }));
   if (!result.done || !result.download || errors.length) process.exit(1);
 } finally {
   await browser.close();

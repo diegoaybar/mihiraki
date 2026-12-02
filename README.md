@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Manga, the way it was printed.</b><br>
-  A native Mac app that turns CBZ, PDF and other manga files into Apple Books EPUBs: double-page spreads open together, facing pages match the printed volume, and books take about 85% less space. Free and open source.
+  A free CBZ to EPUB and PDF to EPUB converter for manga on Apple Books: double-page spreads open together, facing pages match the printed volume, and books take about 85% less space. A native Mac app, or right in your browser on any device. Open source.
 </p>
 
 <p align="center">
@@ -118,7 +118,7 @@ Every default was measured on real volumes, not guessed. [ARCHITECTURE.md](ARCHI
 
 ### In your browser
 
-Open **[diegoaybar.github.io/mihiraki/convert](https://diegoaybar.github.io/mihiraki/convert/)**, drop CBZ or PDF files, and download the books. It works in recent Safari, Chrome, Edge and Firefox, on Mac, Windows, Linux, iPhone, iPad and Android. The engine is the same Rust code compiled to WebAssembly: same page pairing, same JPEG settings, and every book is checked before you download it. It runs on one core per book, so the Mac app is faster, and AVIF, CBR, CB7 and AniList details are only in the app.
+Open **[diegoaybar.github.io/mihiraki/convert](https://diegoaybar.github.io/mihiraki/convert/)**, drop CBZ or PDF files, and download the books. It works in recent Safari, Chrome, Edge and Firefox, on Mac, Windows, Linux, iPhone, iPad and Android. The engine is the same Rust code compiled to WebAssembly: same page pairing, same JPEG settings, and every book is checked before you download it. A 388 MB PDF of *Black Jack* Vol. 6 became a 62.4 MB book in 20 seconds on an iPhone 15 Pro using one core, and pages now convert on several cores at once. AVIF, CBR, CB7 and AniList details are only in the Mac app for now.
 
 ### The Mac app
 

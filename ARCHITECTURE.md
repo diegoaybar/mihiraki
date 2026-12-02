@@ -113,12 +113,14 @@ At equal SSIM the trellis encoder is 5–9% smaller (Black Jack and Made in Abys
 
 `site/convert/` runs the same engine with nothing to install and nothing uploaded. `web/build.sh` compiles the `web` crate to `wasm32-wasip1` with [wasi-sdk](https://github.com/WebAssembly/wasi-sdk) (mozjpeg is C, and wasi-sdk supplies the C library it needs); the Website workflow builds it and publishes it with the site.
 
-- **Reading:** the browser's `File` is read in slices with `FileReaderSync` inside a Web Worker, through `source::Input` (any `Read + Seek`). A 400 MB PDF is never copied into memory as a whole.
+- **One book worker, many page workers.** WebAssembly threads need cross-origin isolation headers that GitHub Pages can't send, so the page uses separate Web Workers, each with its own instance, and moves page bytes between them without copying (transferable buffers). The book worker opens the source and reads pages; up to six page workers (one fewer than the device's cores) resize and encode them; the book worker writes them in order. `app.js` keeps two pages per page worker in flight.
+- **`BookBuilder`** (`core/src/book.rs`) is the incremental half of `write_epub`: `start` detects the book, `add` takes processed pages in any order and writes them in book order, and `finish` plans the pages and writes the package. The desktop's threaded pipeline uses it too.
+- **Reading:** the browser's `File` is read in slices with `FileReaderSync` inside the book worker, through `source::Input` (any `Read + Seek`). A 400 MB PDF is never copied into memory as a whole.
 - **Writing:** `epub::Writer` takes any `Write`, so the book is built in memory, read back by `check::check_input`, and handed to the page with a summary.
-- **No threads:** WebAssembly has one core here, so `for_each_processed` runs pages in order without spawning threads. The page converts several books at once with up to three workers instead.
-- **No wasm-bindgen:** the boundary is four imported functions (`read_input`, `progress`, `finished`, `failed`) and three exports. `site/convert/engine.js` provides them and the few WASI calls the standard library makes (clock, random numbers, standard error), and is shared with the Node test in CI.
+- **No wasm-bindgen:** the boundary is a handful of imported functions (`read_input`, `page_read`, `page_processed`, `finished`, `failed`) and exports for the book (`open`, `read`, `add`, `finish`) and for pages (`process`). `site/convert/engine.js` provides them and the few WASI calls the standard library makes (clock, random numbers, standard error), and is shared with the Node test in CI.
 - **JPEG only:** AVIF is an optional `imaging` feature that the web build leaves out. rav1e without its assembly would take several seconds a page, and AVIF only opens in Apple Books. CBR and CB7 need `tar`, and AniList needs `curl`, so both stay in the apps.
-- **Panics abort:** WebAssembly is built with `panic = "abort"` (the `web` profile), so a page that would be kept with a note in the app stops the conversion in the browser, and the page shows the error.
+- **Panics abort:** WebAssembly is built with `panic = "abort"` (the `web` profile), so a page that would be kept with a note in the app stops the conversion in the browser, and the page shows the error. The page worker starts a fresh instance afterwards.
+- **Search and sharing:** both pages have Open Graph and Twitter cards with 1200 × 630 images (`site/assets/og*.jpg`), structured data (`SoftwareApplication`, `WebApplication`, `FAQPage`), canonical links and `sitemap.xml`. `docs/social-preview.png` is the repository's preview image.
 
 ## The window
 

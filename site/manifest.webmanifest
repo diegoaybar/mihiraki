@@ -1,0 +1,14 @@
+{
+  "name": "Mihiraki",
+  "short_name": "Mihiraki",
+  "description": "Convert CBZ and PDF manga to Apple Books EPUBs where double pages open whole.",
+  "start_url": "./convert/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121016",
+  "theme_color": "#121016",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-256.png", "sizes": "256x256", "type": "image/png" }
+  ]
+}
