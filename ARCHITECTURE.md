@@ -128,12 +128,24 @@ At equal SSIM the trellis encoder is 5–9% smaller (Black Jack and Made in Abys
 
 - Layout: a unified toolbar (the window's title bar is transparent, so the traffic lights sit in it), then the queue, the viewer and the inspector side by side, and a status bar with the Convert button.
 - `state.rs`: all window state as signals on one `AppState`, shared through context, including the viewer's position, mode and zoom so the Chapters tab can turn pages. Background events are applied in one place, `AppState::apply`.
-- `tasks.rs`: detection, AniList, previews and conversion each run on their own thread and send `Event`s back.
+- `tasks.rs`: detection, AniList, previews, conversion and the update check each run on their own thread and send `Event`s back.
+- `update.rs`: updates, kept out of the views so it can be tested. See [Updates](#updates).
 - `views/`: `toolbar`, `queue`, `viewer`, `inspector` (with the `output`, `details`, `chapters` and `stats` sections) and `statusbar`. The viewer sizes spreads with CSS container units and aspect ratios, so they always fit the window without measuring it.
 - `pages.rs`: serves page images to the WebView on demand through a custom `pages` protocol, rendered on a small worker pool. The preview only reads page sizes up front, so it opens instantly, and the WebView caches every thumbnail.
 - `i18n.rs`: English and Spanish text, picked from the system's preferred languages.
 - `components/`: Rust/UI components adapted to controlled inputs (MIT, see LICENSE-THIRD-PARTY.md).
 - `assets/app.css` is generated from `assets/input.css` by `gui/build-css.sh` and committed, so building needs no Node or Tailwind. Re-run the script after changing classes.
+
+### Updates
+
+The window checks for a newer version on launch, unless **Check for updates automatically** is off in the Output tab (`check_updates` in `settings.txt`, on by default).
+
+- **The check** is one `GET https://api.github.com/repos/diegoaybar/mihiraki/releases/latest` with the system `curl`, like AniList, so it adds no dependency. The answer is cached in `~/Library/Caches/mihiraki/latest-release.json` and reused for 24 hours, so the app asks GitHub at most once a day however often it opens, and still shows the notice on the next launch. A failed request is not cached. GitHub sees the IP address and a `Mihiraki/<version>` user agent; nothing about books or files is sent.
+- **The comparison** reads the tag (`v0.5.0`) and `CARGO_PKG_VERSION` as `major.minor.patch` with an optional pre-release, ordered like SemVer. Drafts and pre-releases are ignored, and download links are only accepted under `https://github.com/diegoaybar/mihiraki/releases/`.
+- **The notice** is a line in the status bar with the version, **Update** and a dismiss button. Nothing pops up. Debug builds can pretend to be older with `MIHIRAKI_PRETEND_VERSION=0.1.0`.
+- **Installing** runs on a thread: find the running bundle from `current_exe()` (`X.app/Contents/MacOS/mihiraki-app`), make sure its folder is writable and it isn't translocated, download `SHA256SUMS.txt` and `Mihiraki-macos.dmg` to a temporary folder, compare the SHA-256, `hdiutil attach` the image read-only, `ditto` the app next to the old one as `.Mihiraki-update.app`, detach, then check the copy with `codesign --verify --deep --strict` and its `Info.plist` (bundle identifier `io.github.mihiraki`, version equal to the release). Only then the old bundle is renamed aside, the new one renamed into its place (both renames on the same volume; the old one is put back if the second fails) and the old one deleted. A small `sh` waits for the window's process to exit and `open`s the app again. Conversions can't start while an update installs.
+- **When it can't install** (not a bundle, a read-only folder such as Applications for a standard user or the disk image itself, a translocated copy, a failed download or check), the release page opens in the browser and the status bar says so, with the reason in its tooltip.
+- **Gatekeeper:** the app is ad-hoc signed and not notarized. `curl` doesn't add the `com.apple.quarantine` attribute (only `com.apple.provenance`), so the new bundle opens without a Gatekeeper prompt and without App Translocation, like a build made on the same Mac. The app doesn't add or remove quarantine attributes itself. Trust rests on HTTPS to GitHub, the release's checksum list and the bundle's signature check, so an update is as trustworthy as the release it comes from, no more. The first install still goes through Open Anyway; a quarantined copy run from Downloads is translocated to a read-only folder, and updating then falls back to the release page until the app is moved to Applications.
 
 ## Tests
 

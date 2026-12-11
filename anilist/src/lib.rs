@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use mihiraki_core::{Error, Metadata, Result, Role};
 
-pub use json::Json;
+pub use json::{parse as parse_json, Json};
 
 const ENDPOINT: &str = "https://graphql.anilist.co";
 const SEARCH_CACHE_AGE: Duration = Duration::from_secs(7 * 24 * 3600);

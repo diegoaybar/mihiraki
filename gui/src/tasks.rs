@@ -17,6 +17,7 @@ use mihiraki_imaging::Optimizer;
 use crate::books::{BookId, ChapterMark, Stats, Status};
 use crate::pages;
 use crate::preview::{self, PreviewData};
+use crate::update::{self, Release};
 
 const PROGRESS_INTERVAL: Duration = Duration::from_millis(100);
 
@@ -41,6 +42,8 @@ pub enum Event {
         failed: usize,
         stopped: bool,
     },
+    UpdateFound(Release),
+    UpdateInstalled(Result<PathBuf, String>),
 }
 
 pub struct ConvertJob {
@@ -103,6 +106,19 @@ impl Tasks {
                 Err(_) => Event::Unmatched(id),
             }
         });
+    }
+
+    pub fn check_for_update(&self) {
+        let sender = self.sender.clone();
+        thread::spawn(move || {
+            if let Ok(Some(release)) = update::check() {
+                let _ = sender.unbounded_send(Event::UpdateFound(release));
+            }
+        });
+    }
+
+    pub fn install_update(&self, release: Release) {
+        self.spawn(move || Event::UpdateInstalled(update::install(&release)));
     }
 
     pub fn preview(&self, id: BookId, input: PathBuf) {

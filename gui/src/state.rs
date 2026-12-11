@@ -12,6 +12,7 @@ use crate::books::{Book, BookId, Lookup, Preview, Status};
 use crate::i18n::text;
 use crate::store::{self, Preferences};
 use crate::tasks::{ConvertJob, ConvertOptions, Event, Tasks};
+use crate::update::{self, Release};
 use crate::{pages, platform};
 
 pub const APP_NAME: &str = "Mihiraki";
@@ -42,6 +43,14 @@ pub struct Note {
     pub good: bool,
 }
 
+#[derive(Clone, PartialEq)]
+pub enum UpdateNotice {
+    Hidden,
+    Available(Release),
+    Installing(Release),
+    Failed(String),
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum ViewMode {
     Spread,
@@ -69,6 +78,7 @@ pub struct AppState {
     pub view_mode: Signal<ViewMode>,
     pub zoom: Signal<f64>,
     pub tab: Signal<InspectorTab>,
+    pub update: Signal<UpdateNotice>,
     next_id: Signal<BookId>,
     tasks: Signal<Tasks>,
 }
@@ -92,6 +102,7 @@ impl AppState {
             view_mode: Signal::new(ViewMode::Spread),
             zoom: Signal::new(1.0),
             tab: Signal::new(InspectorTab::Output),
+            update: Signal::new(UpdateNotice::Hidden),
             next_id: Signal::new(1),
             tasks: Signal::new(tasks),
         }
@@ -115,6 +126,42 @@ impl AppState {
             self.note(text().could_not_save_settings(&error.to_string()), false);
         }
         self.preferences.set(preferences);
+    }
+
+    pub fn is_updating(&self) -> bool {
+        matches!(*self.update.peek(), UpdateNotice::Installing(_))
+    }
+
+    pub fn check_for_update(&mut self) {
+        if self.preferences.peek().check_updates {
+            self.tasks().check_for_update();
+        }
+    }
+
+    pub fn set_check_updates(&mut self, on: bool) {
+        self.update_preferences(|p| p.check_updates = on);
+        if on {
+            self.check_for_update();
+        } else if !self.is_updating() {
+            self.update.set(UpdateNotice::Hidden);
+        }
+    }
+
+    pub fn install_update(&mut self) {
+        let UpdateNotice::Available(release) = self.update.peek().clone() else {
+            return;
+        };
+        if self.is_running() {
+            return;
+        }
+        self.tasks().install_update(release.clone());
+        self.update.set(UpdateNotice::Installing(release));
+    }
+
+    pub fn dismiss_update(&mut self) {
+        if !self.is_updating() {
+            self.update.set(UpdateNotice::Hidden);
+        }
     }
 
     pub fn update_book(&mut self, id: BookId, change: impl FnOnce(&mut Book)) {
@@ -252,6 +299,9 @@ impl AppState {
     }
 
     pub fn start(&mut self) {
+        if self.is_updating() {
+            return;
+        }
         let jobs: Vec<ConvertJob> = self
             .books
             .write()
@@ -369,6 +419,24 @@ impl AppState {
                     platform::notify(APP_NAME, &message);
                 }
                 self.running.set(None);
+            }
+            Event::UpdateFound(release) => {
+                if *self.update.peek() == UpdateNotice::Hidden {
+                    self.update.set(UpdateNotice::Available(release));
+                }
+            }
+            Event::UpdateInstalled(result) => {
+                let page = match &*self.update.peek() {
+                    UpdateNotice::Installing(release) => release.page.clone(),
+                    _ => update::RELEASES_PAGE.to_string(),
+                };
+                match result {
+                    Ok(bundle) => update::relaunch(&bundle),
+                    Err(error) => {
+                        platform::open_url(&page);
+                        self.update.set(UpdateNotice::Failed(error));
+                    }
+                }
             }
         }
     }

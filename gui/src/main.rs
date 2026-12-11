@@ -10,6 +10,7 @@ mod preview;
 mod state;
 mod store;
 mod tasks;
+mod update;
 mod views;
 
 use std::path::PathBuf;
