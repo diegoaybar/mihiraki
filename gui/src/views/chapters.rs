@@ -41,7 +41,7 @@ pub fn ChaptersTab(book: Book) -> Element {
     rsx! {
         Group { title: t.chapters,
             if entries.is_empty() {
-                p { class: "text-[12.5px] leading-snug text-muted-foreground", "{t.no_chapters}" }
+                p { class: "text-[12px] leading-snug text-muted-foreground", "{t.no_chapters}" }
             } else {
                 ol { class: "-mx-1 space-y-0.5",
                     for (index, (label, image, page)) in entries.into_iter().enumerate() {
@@ -55,7 +55,7 @@ pub fn ChaptersTab(book: Book) -> Element {
                                         state.position.set(page);
                                     }
                                 },
-                                span { class: "min-w-0 flex-1 truncate text-[12.5px]", "{label}" }
+                                span { class: "min-w-0 flex-1 truncate text-[12px]", "{label}" }
                                 span { class: "shrink-0 text-[11px] tabular-nums text-muted-foreground", "{t.page_number(image + 1)}" }
                             }
                         }

@@ -27,7 +27,7 @@ pub fn StatsCard(output: PathBuf, ok: bool, stats: Stats) -> Element {
         section { class: "mt-1 rounded-xl bg-group p-3.5 ring-1 ring-hairline",
             div { class: "flex items-start justify-between gap-3",
                 div {
-                    p { class: "text-[28px] font-semibold leading-none tracking-[-0.02em] text-success tabular-nums", "−{saving}%" }
+                    p { class: "text-[28px] font-medium leading-none tracking-[-0.02em] tabular-nums", "−{saving}%" }
                     p { class: "mt-1 text-[12px] text-muted-foreground", "{t.space_saved}" }
                 }
                 Button {
@@ -56,16 +56,16 @@ pub fn StatsCard(output: PathBuf, ok: bool, stats: Stats) -> Element {
                     }
                 }
             }
-            dl { class: "mt-4 grid grid-cols-4 gap-2 text-center",
+            dl { class: "mt-4 grid grid-cols-4 gap-2 border-t border-hairline pt-3 text-center",
                 for (value, label) in [
                     (stats.pages, t.stat_pages),
                     (stats.double_pages, t.stat_double),
                     (stats.blank_pages, t.stat_blank),
                     (stats.chapters, if stats.chapters == 1 { t.stat_chapter } else { t.stat_chapters }),
                 ] {
-                    div { class: "flex flex-col-reverse rounded-lg bg-field px-1 py-2",
-                        dt { class: "text-[10.5px] text-muted-foreground", "{label}" }
-                        dd { class: "text-[15px] font-semibold tabular-nums", "{value}" }
+                    div { class: "flex flex-col-reverse gap-0.5",
+                        dt { class: "text-[11px] text-muted-foreground", "{label}" }
+                        dd { class: "text-[15px] font-medium tabular-nums", "{value}" }
                     }
                 }
             }
@@ -73,12 +73,12 @@ pub fn StatsCard(output: PathBuf, ok: bool, stats: Stats) -> Element {
                 Icon { glyph: icon, class: "mt-px size-3.5" }
                 span { "{verdict}" }
             }
-            p { class: "mt-1 text-[11.5px] leading-snug text-muted-foreground", "{stats.check}" }
+            p { class: "mt-1 text-[12px] leading-snug text-muted-foreground", "{stats.check}" }
             if stats.kept_pages > 0 {
-                p { class: "mt-1 text-[11.5px] text-muted-foreground", "{t.kept_pages(stats.kept_pages)}" }
+                p { class: "mt-1 text-[12px] text-muted-foreground", "{t.kept_pages(stats.kept_pages)}" }
             }
             if stats.skipped_pages > 0 {
-                p { class: "mt-1 text-[11.5px] text-warning", "{t.skipped_pages(stats.skipped_pages)}" }
+                p { class: "mt-1 text-[12px] text-warning", "{t.skipped_pages(stats.skipped_pages)}" }
             }
         }
     }

@@ -70,7 +70,7 @@ pub fn OutputTab() -> Element {
                         },
                     }
                 }
-                p { class: "text-[11.5px] leading-snug text-muted-foreground", "{t.page_format_hint}" }
+                p { class: "text-[12px] leading-snug text-muted-foreground", "{t.page_format_hint}" }
             }
             Field { id: "compression", label: t.compression,
                 NativeSelect {
@@ -94,7 +94,7 @@ pub fn OutputTab() -> Element {
                         || settings.page_format == PageFormat::Avif,
                     onchange: move |on: bool| state.update_preferences(|p| p.settings.extra_compression = on),
                 }
-                p { class: "text-[11.5px] leading-snug text-muted-foreground", "{t.extra_compression_hint}" }
+                p { class: "text-[12px] leading-snug text-muted-foreground", "{t.extra_compression_hint}" }
             }
             div { class: "space-y-1",
                 Switch {
@@ -103,7 +103,7 @@ pub fn OutputTab() -> Element {
                     disabled: disabled || settings.image_mode == ImageMode::Original,
                     onchange: move |on: bool| state.update_preferences(|p| p.settings.denoise = on),
                 }
-                p { class: "text-[11.5px] leading-snug text-muted-foreground", "{t.denoise_hint}" }
+                p { class: "text-[12px] leading-snug text-muted-foreground", "{t.denoise_hint}" }
             }
         }
         Group { title: t.reading,
@@ -119,7 +119,7 @@ pub fn OutputTab() -> Element {
                         }
                     },
                 }
-                p { class: "text-[11.5px] leading-snug text-muted-foreground", "{t.reading_order_hint}" }
+                p { class: "text-[12px] leading-snug text-muted-foreground", "{t.reading_order_hint}" }
             }
             details { class: "group/more",
                 summary { class: "flex cursor-default list-none items-center gap-1.5 text-[12px] text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden",
@@ -157,7 +157,7 @@ pub fn OutputTab() -> Element {
         }
         Group { title: t.saving,
             div { class: "flex items-center gap-2",
-                Icon { glyph: Glyph::Folder, class: "size-4 text-primary" }
+                Icon { glyph: Glyph::Folder, class: "size-4 text-muted-foreground" }
                 span { class: "min-w-0 flex-1 truncate text-[13px]", title: "{folder_path}", "{folder}" }
                 if preferences.output.is_some() {
                     Button {

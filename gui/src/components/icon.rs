@@ -60,7 +60,7 @@ pub fn Icon(glyph: Glyph, #[props(into, optional)] class: Option<String>) -> Ele
             view_box: "0 0 24 24",
             fill: "none",
             stroke: "currentColor",
-            stroke_width: "1.8",
+            stroke_width: "1.5",
             stroke_linecap: "round",
             stroke_linejoin: "round",
             "aria-hidden": "true",

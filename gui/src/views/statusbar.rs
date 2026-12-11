@@ -66,7 +66,7 @@ pub fn StatusBar() -> Element {
                     }
                     Button {
                         disabled: pending == 0,
-                        class: "h-8 min-w-32 rounded-lg text-[13px] shadow-[0_1px_2px_rgb(0_0_0/0.3),inset_0_1px_0_rgb(255_255_255/0.18)]",
+                        class: "h-8 min-w-32 text-[13px]",
                         onclick: move |_| state.start(),
                         Icon { glyph: Glyph::Play, class: "size-3.5" }
                         "{t.convert}"
