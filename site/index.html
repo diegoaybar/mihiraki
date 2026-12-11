@@ -7,7 +7,7 @@
   <meta name="description" content="Free, open-source manga converter for Apple Books. Turn CBZ, PDF and other comic files into EPUBs where double-page spreads open together and books take about 85% less space. Mac app, or right in your browser.">
   <link rel="canonical" href="https://diegoaybar.github.io/mihiraki/">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#121016">
+  <meta name="theme-color" content="#111113">
   <meta name="application-name" content="Mihiraki">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Mihiraki">
@@ -79,25 +79,23 @@
       <nav aria-label="Sections">
         <a href="#spreads">Spreads</a>
         <a href="#size">File size</a>
-        <a href="#formats">AVIF</a>
         <a href="#compare">Quality</a>
         <a href="#inside">How it works</a>
-        <a href="#features">Features</a>
         <a href="convert/">Convert online</a>
-        <a href="#download">Download</a>
         <a class="nav-github" data-repo href="https://github.com/search?q=mihiraki&amp;type=repositories">
           <i class="fi fi-brands-github" aria-hidden="true"></i>
           GitHub
         </a>
+        <a class="nav-cta" href="#download">Download</a>
       </nav>
     </div>
   </header>
 
   <main id="main">
     <section class="hero" id="top" aria-labelledby="hero-title">
-      <p class="hero-mark" aria-hidden="true">見開き</p>
+      <p class="hero-mark" aria-hidden="true"><span>見</span><span>開き</span></p>
       <div class="hero-copy">
-        <h1 id="hero-title">Manga, the way it was printed.</h1>
+        <h1 id="hero-title">Manga, the way it was printed</h1>
         <p class="lede">Mihiraki turns CBZ, PDF and other manga files into Apple Books EPUBs. Double-page spreads open together, facing pages match the printed volume, and the books take about 85% less space.</p>
         <div class="actions">
           <a class="button primary" data-download href="#download">
@@ -123,7 +121,7 @@
     </section>
     <section class="section pairing" id="spreads" aria-labelledby="pairing-title" data-pairing>
       <div class="pairing-head">
-        <h2 id="pairing-title">Spreads that open whole.</h2>
+        <h2 id="pairing-title">Spreads that open whole</h2>
         <div class="pairing-intro">
           <p>Apple Books doesn't read which pages belong together. It shows the first page on its own, then pairs the rest in order: 2 with 3, 4 with 5, and so on.</p>
           <p>So a single missing or extra scan shifts every page after it, and a two-page spread ends up cut across two views. Mihiraki counts the pages the same way and adds a blank page exactly where one is needed, as early as possible.</p>
@@ -141,7 +139,7 @@
     </section>
     <section class="section size" id="size" aria-labelledby="size-title">
       <div class="size-copy">
-        <h2 id="size-title">A sixth of the space. The same pages.</h2>
+        <h2 id="size-title">A sixth of the space, the same pages</h2>
         <p>Pages are scaled to 70% of their original size with a Lanczos filter and re-encoded with mozjpeg at settings measured on real manga, or as AVIF for even smaller books. Gray pages are stored as single-channel images. Turn on extra compression for books about 8% smaller, at three times the conversion time.</p>
         <p class="note">Measured on the official PDF of <cite>Give My Regards to Black Jack</cite> Vol. 13, 198 pages, converted in 9 seconds on two CPU cores. Every size is one choice in the app.</p>
       </div>
@@ -176,7 +174,7 @@
     </section>
     <section class="section size formats" id="formats" aria-labelledby="formats-title">
       <div class="size-copy">
-        <h2 id="formats-title">Two engines. Your call.</h2>
+        <h2 id="formats-title">Two engines, your call</h2>
         <p>JPEG is the default: a volume converts in seconds and opens in every reader. AVIF makes the same books a quarter to a third smaller, with pages that score at least as high against the original, but converting takes about 13 times longer.</p>
         <p class="note">Both volumes converted with Compact compression on two CPU cores. Quality is SSIM against the original page, measured on every fourth page. AVIF books need macOS 13 or iOS 16 and later.</p>
       </div>
@@ -205,7 +203,7 @@
     </section>
     <section class="section compare" id="compare" aria-labelledby="compare-title">
       <div class="compare-copy">
-        <h2 id="compare-title">Look closer. Then decide.</h2>
+        <h2 id="compare-title">Look closer, then decide</h2>
         <p>The app puts any page next to its optimized version with your current settings, and measures the difference: file size, resolution, structural similarity and the time it took.</p>
         <p class="note">A detail of page 49 of the PDF, magnified. Drag the line to compare.</p>
       </div>
@@ -227,42 +225,36 @@
       </figure>
     </section>
     <section class="section features" id="features" aria-labelledby="features-title">
-      <h2 id="features-title">Everything a volume needs.</h2>
+      <h2 id="features-title">Everything a volume needs</h2>
       <ul class="feature-grid">
         <li>
-          <i class="fi fi-rr-shield-check" aria-hidden="true"></i>
           <h3>Checked after every conversion</h3>
           <p>The finished EPUB is read back to confirm every spread opens in one view and numbered pages face their printed partners.</p>
         </li>
         <li>
-          <i class="fi fi-rr-book-open-cover" aria-hidden="true"></i>
           <h3>A preview of every view</h3>
           <p>Flip through the book as Apple Books will pair it, in two-page or single-page mode, or compare any page with its optimized version.</p>
         </li>
         <li>
-          <i class="fi fi-rr-list" aria-hidden="true"></i>
           <h3>Book details filled in</h3>
           <p>Series, volume, authors and chapters come from ComicInfo.xml, PDF outlines, file names or an automatic AniList match, so volumes line up on your shelf.</p>
         </li>
         <li>
-          <i class="fi fi-rr-scale" aria-hidden="true"></i>
           <h3>Small, sharp and quick</h3>
           <p>Full-resolution Lanczos resizing and mozjpeg at measured settings: a 200-page volume in about 9 seconds on two cores. Or AVIF, for books up to a third smaller.</p>
         </li>
         <li>
-          <i class="fi fi-rr-file-pdf" aria-hidden="true"></i>
           <h3>Reads what you have</h3>
           <p>CBZ and ZIP files, PDFs made of page images, CBR and CB7 archives or plain folders. Drop a whole series at once.</p>
         </li>
         <li>
-          <i class="fi fi-rr-terminal" aria-hidden="true"></i>
           <h3>App or command line</h3>
           <p>A native Mac app in English and Spanish, and a <code>mihiraki</code> command for scripts and whole folders.</p>
         </li>
       </ul>
     </section>
     <section class="section steps" aria-labelledby="steps-title">
-      <h2 id="steps-title">How it works.</h2>
+      <h2 id="steps-title">How it works</h2>
       <ol class="step-list">
         <li><h3>Drop your comics</h3><p>Drag CBZ or PDF files, or a folder of volumes, onto the window.</p></li>
         <li><h3>Preview and compare</h3><p>See how every pair of pages will face, and any page next to its optimized version.</p></li>
@@ -270,53 +262,45 @@
       </ol>
     </section>
     <section class="section inside" id="inside" aria-labelledby="inside-title">
-      <h2 id="inside-title">Under the hood.</h2>
+      <h2 id="inside-title">Under the hood</h2>
       <p class="inside-lead">Steps 1 to 4 run on every page at once, one worker per CPU core. Steps 5 to 7 build the book in reading order, and the book is renamed into place only once it is complete.</p>
       <ol class="pipeline-grid">
         <li>
-          <i class="fi fi-rr-folder-open" aria-hidden="true"></i>
           <h3>Read</h3>
           <p>CBZ, ZIP, PDF, CBR, CB7 or a folder, with pages in natural order.</p>
           <span class="tech">Zip and PDF readers in plain Rust</span>
         </li>
         <li>
-          <i class="fi fi-rr-magic-wand" aria-hidden="true"></i>
           <h3>Clean up</h3>
           <p>Gray pages become one channel. Yellowed paper is whitened and faded ink darkened.</p>
           <span class="tech">Decided page by page</span>
         </li>
         <li>
-          <i class="fi fi-rr-expand-arrows-alt" aria-hidden="true"></i>
           <h3>Resize</h3>
           <p>Decoded at full resolution, scaled to 70% with a Lanczos filter, lightly sharpened.</p>
           <span class="tech">Never below 1200 px tall</span>
         </li>
         <li>
-          <i class="fi fi-rr-compress" aria-hidden="true"></i>
           <h3>Encode</h3>
           <p>JPEG for speed or AVIF for size. A page that doesn't get smaller is kept as it was.</p>
           <span class="tech">mozjpeg · rav1e</span>
         </li>
         <li>
-          <i class="fi fi-rr-book-open-cover" aria-hidden="true"></i>
           <h3>Pair</h3>
           <p>Counts pages the way Apple Books does and adds a blank page where a spread would break.</p>
           <span class="tech">Apple Books' pairing rule</span>
         </li>
         <li>
-          <i class="fi fi-rr-document" aria-hidden="true"></i>
           <h3>Write</h3>
           <p>A fixed-layout EPUB 3, right to left for manga, with series, authors and chapters.</p>
           <span class="tech">ComicInfo · PDF outline · AniList</span>
         </li>
         <li>
-          <i class="fi fi-rr-check-circle" aria-hidden="true"></i>
           <h3>Check</h3>
           <p>Reads the finished book back and confirms every spread opens in one view.</p>
           <span class="tech">Independent of the planner</span>
         </li>
         <li class="pipeline-done">
-          <i class="fi fi-rr-books" aria-hidden="true"></i>
           <h3>Ready for Apple Books</h3>
           <p>A 393 MB PDF of <cite>Black Jack</cite> Vol. 6 became a 62 MB book in 8 seconds.</p>
           <span class="tech">Sent to Books if you like</span>
@@ -324,7 +308,7 @@
       </ol>
       <div class="size inside-page">
         <div class="size-copy">
-          <h3>One page, on average.</h3>
+          <h3>One page, on average</h3>
           <p>A page of <cite>Give My Regards to Black Jack</cite> Vol. 6 at 70% size and Compact compression. AVIF takes about a second per page on one core, JPEG about 65 milliseconds.</p>
           <ul class="stack" aria-label="Technologies">
             <li>Rust</li><li>Dioxus</li><li>Rust/UI</li><li>Tailwind CSS</li><li>mozjpeg</li><li>rav1e</li><li>AniList</li><li>GitHub Actions</li>
@@ -352,7 +336,7 @@
       <div class="download-card">
         <div class="download-main">
           <img class="download-icon" src="assets/icon-256.png" width="104" height="104" alt="Mihiraki app icon">
-          <h2 id="download-title">Get Mihiraki.</h2>
+          <h2 id="download-title">Get Mihiraki</h2>
           <p>Free for Macs with Apple Silicon or Intel. Open the disk image and drag Mihiraki into Applications.</p>
           <div class="actions">
             <a class="button primary" data-download href="https://github.com/diegoaybar/mihiraki/releases/latest/download/Mihiraki-macos.dmg">
