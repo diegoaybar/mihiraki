@@ -77,7 +77,7 @@ pub fn Inspector() -> Element {
 #[component]
 fn NoBook() -> Element {
     rsx! {
-        p { class: "px-2 py-8 text-center text-[12.5px] text-muted-foreground", "{text().select_a_book}" }
+        p { class: "px-2 py-8 text-center text-[12px] text-muted-foreground", "{text().select_a_book}" }
     }
 }
 
@@ -85,7 +85,7 @@ fn NoBook() -> Element {
 pub fn Group(#[props(into)] title: String, children: Element) -> Element {
     rsx! {
         section { class: "mt-3",
-            h3 { class: "mb-1.5 px-1 text-[11px] font-semibold text-muted-foreground", "{title}" }
+            h3 { class: "mb-1.5 px-1 text-[11px] font-medium text-muted-foreground", "{title}" }
             div { class: "space-y-3 rounded-xl bg-group p-3 ring-1 ring-hairline", {children} }
         }
     }

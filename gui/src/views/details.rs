@@ -73,7 +73,7 @@ pub fn DetailsTab(book: Book) -> Element {
                                     button {
                                         key: "{anilist_id}",
                                         r#type: "button",
-                                        class: "block w-full truncate rounded-md px-2 py-1.5 text-left text-[12.5px] hover:bg-hover-row disabled:opacity-50",
+                                        class: "block w-full truncate rounded-md px-2 py-1.5 text-left text-[12px] hover:bg-hover-row disabled:opacity-50",
                                         disabled: !enabled,
                                         onclick: move |_| state.choose(id, anilist_id),
                                         "{result_label(result, prefer_english)}"
@@ -86,7 +86,7 @@ pub fn DetailsTab(book: Book) -> Element {
                 Lookup::Chosen { label, url } => {
                     let url = url.clone();
                     rsx! {
-                        div { class: "flex items-center gap-1.5 text-[12.5px] text-success",
+                        div { class: "flex items-center gap-1.5 text-[12px] text-success",
                             Icon { glyph: Glyph::CheckCircle, class: "size-3.5" }
                             span { class: "min-w-0 flex-1 truncate", "{label}" }
                             if let Some(url) = url {

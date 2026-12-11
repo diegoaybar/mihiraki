@@ -47,7 +47,7 @@ pub fn Toolbar(icon: String) -> Element {
             onmousedown: drag,
             div { class: "flex items-center gap-2",
                 img { class: "size-[22px] rounded-[6px]", src: "{icon}", alt: "", draggable: "false" }
-                span { class: "text-[13px] font-semibold tracking-[-0.01em]", "{APP_NAME}" }
+                span { class: "text-[13px] font-semibold", "{APP_NAME}" }
             }
             div { class: "h-full flex-1" }
             div {

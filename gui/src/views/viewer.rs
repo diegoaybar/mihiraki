@@ -66,7 +66,7 @@ fn PageImage(data: Rc<PreviewData>, page: PlannedPage, pixels: u32) -> Element {
     match page.kind {
         PageKind::Blank { .. } => rsx! {
             div {
-                class: "grid place-items-center bg-white text-[10px] text-neutral-400",
+                class: "grid place-items-center bg-white text-[11px] text-neutral-400",
                 style: "{frame}",
                 "{text().blank}"
             }
@@ -160,7 +160,7 @@ fn Ready(book: Book, data: Rc<PreviewData>, layout: LayoutOptions, settings: Set
         div { class: "flex min-h-0 flex-1 flex-col",
             div { class: "flex items-center gap-3 px-5 pb-3 pt-4",
                 div { class: "min-w-0 flex-1",
-                    h1 { class: "truncate text-[17px] font-semibold tracking-[-0.01em]", "{book.title()}" }
+                    h1 { class: "truncate text-[17px] font-medium", "{book.title()}" }
                     p { class: "truncate text-[12px] text-muted-foreground", "{summary}" }
                 }
                 Segmented {
@@ -248,13 +248,13 @@ fn Ready(book: Book, data: Rc<PreviewData>, layout: LayoutOptions, settings: Set
                 NavArrow { glyph: Glyph::ChevronLeft, side: "left-3", target: on_left, label: t.previous, onnavigate: move |page: usize| go(Some(page)) }
                 NavArrow { glyph: Glyph::ChevronRight, side: "right-3", target: on_right, label: t.next, onnavigate: move |page: usize| go(Some(page)) }
                 if step.spread && mode != ViewMode::Compare {
-                    span { class: "pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-primary px-2.5 py-1 text-[11px] font-medium text-primary-foreground shadow",
+                    span { class: "pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-md bg-primary px-2 py-1 text-[11px] font-medium text-primary-foreground",
                         "{t.double_page}"
                     }
                 }
             }
             div { class: "flex shrink-0 items-center gap-3 border-t border-hairline px-4 py-2.5",
-                span { class: "w-24 shrink-0 text-[11.5px] tabular-nums text-muted-foreground", "{position_label}" }
+                span { class: "w-24 shrink-0 text-[12px] tabular-nums text-muted-foreground", "{position_label}" }
                 div { class: "flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1", dir: film_direction,
                     for (index, film) in all_steps.iter().enumerate() {
                         {
@@ -388,7 +388,7 @@ fn CompareFigures(comparison: Comparison) -> Element {
     } else {
         format!("{:.1} dB", comparison.psnr)
     };
-    let plain = "text-[17px] font-semibold tabular-nums";
+    let plain = "text-[17px] font-medium tabular-nums";
     let figures = [
         (
             t.original,
@@ -406,7 +406,7 @@ fn CompareFigures(comparison: Comparison) -> Element {
             t.size_reduction,
             format!("{reduction:.0}%"),
             format!("{} ms", comparison.millis),
-            "text-[17px] font-semibold tabular-nums text-success",
+            plain,
         ),
         (
             "SSIM",
@@ -427,7 +427,7 @@ fn CompareFigures(comparison: Comparison) -> Element {
             }
         }
         if unchanged {
-            p { class: "shrink-0 px-5 pb-3 text-[11.5px] text-muted-foreground", "{t.compare_unchanged}" }
+            p { class: "shrink-0 px-5 pb-3 text-[12px] text-muted-foreground", "{t.compare_unchanged}" }
         }
     }
 }
@@ -475,8 +475,8 @@ pub fn Viewer() -> Element {
     let Some(book) = book else {
         return rsx! {
             section { class: "flex min-h-0 flex-col items-center justify-center gap-3 bg-canvas p-10 text-center",
-                Icon { glyph: Glyph::Spread, class: "size-14 text-primary/80" }
-                h1 { class: "text-[19px] font-semibold tracking-[-0.01em]", "{t.empty_title}" }
+                Icon { glyph: Glyph::Spread, class: "size-12 text-muted-foreground" }
+                h1 { class: "text-[17px] font-medium", "{t.empty_title}" }
                 p { class: "max-w-sm text-[13px] text-muted-foreground", "{t.drop_explanation}" }
             }
         };

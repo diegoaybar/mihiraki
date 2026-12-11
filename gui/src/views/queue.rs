@@ -44,7 +44,7 @@ fn QueueRow(book: Book, selected: bool, running: bool, progress: (usize, usize))
                 p { class: "truncate text-[13px] font-medium leading-tight", "{book.title()}" }
                 match &book.status {
                     Status::Waiting => rsx! {
-                        p { class: "mt-1 truncate text-[11.5px] text-muted-foreground",
+                        p { class: "mt-1 truncate text-[12px] text-muted-foreground",
                             if let Some(error) = &book.detect_error {
                                 span { class: "text-destructive", "{error}" }
                             } else {
@@ -65,7 +65,7 @@ fn QueueRow(book: Book, selected: bool, running: bool, progress: (usize, usize))
                     Status::Done { stats, ok, .. } => {
                         let saving = (stats.saving() * 100.0).round() as u32;
                         rsx! {
-                            p { class: "mt-1 flex items-center gap-1.5 text-[11.5px] text-muted-foreground",
+                            p { class: "mt-1 flex items-center gap-1.5 text-[12px] text-muted-foreground",
                                 if *ok {
                                     Icon { glyph: Glyph::CheckCircle, class: "size-3.5 text-success" }
                                 } else {
@@ -74,12 +74,12 @@ fn QueueRow(book: Book, selected: bool, running: bool, progress: (usize, usize))
                                 span { class: "truncate tabular-nums",
                                     "{human_size(stats.input_bytes)} → {human_size(stats.output_bytes)}"
                                 }
-                                span { class: "font-medium text-success", "−{saving}%" }
+                                span { class: "tabular-nums", "−{saving}%" }
                             }
                         }
                     }
                     Status::Failed(reason) => rsx! {
-                        p { class: "mt-1 truncate text-[11.5px] text-destructive", title: "{reason}", "{reason}" }
+                        p { class: "mt-1 truncate text-[12px] text-destructive", title: "{reason}", "{reason}" }
                     },
                 }
             }
@@ -114,7 +114,7 @@ pub fn Queue(hovering: bool) -> Element {
     rsx! {
         aside { class: "relative flex min-h-0 flex-col border-r border-hairline bg-sidebar",
             div { class: "flex items-center justify-between px-4 pb-2 pt-3.5",
-                h2 { class: "text-[11px] font-semibold text-muted-foreground", "{t.queue}" }
+                h2 { class: "text-[11px] font-medium text-muted-foreground", "{t.queue}" }
                 if !books.is_empty() {
                     span { class: "text-[11px] tabular-nums text-muted-foreground", "{books.len()}" }
                 }
@@ -128,7 +128,7 @@ pub fn Queue(hovering: bool) -> Element {
                             let picked = pick_comics().await;
                             state.add_paths(picked);
                         },
-                        Icon { glyph: Glyph::Book, class: "size-9 text-primary" }
+                        Icon { glyph: Glyph::Book, class: "size-8 text-muted-foreground" }
                         span { class: "text-[13px] font-medium",
                             if hovering { "{t.drop_to_add}" } else { "{t.drop_here}" }
                         }
@@ -153,7 +153,7 @@ pub fn Queue(hovering: bool) -> Element {
                     for (index, note) in notes.iter().enumerate() {
                         p {
                             key: "{index}",
-                            class: if note.good { "text-[11.5px] leading-snug text-success" } else { "text-[11.5px] leading-snug text-warning" },
+                            class: if note.good { "text-[12px] leading-snug text-success" } else { "text-[12px] leading-snug text-warning" },
                             "{note.text}"
                         }
                     }
