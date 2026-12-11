@@ -1,10 +1,10 @@
 use dioxus::prelude::*;
 
 use crate::books::{Book, Status};
-use crate::components::{Button, ButtonSize, ButtonVariant, Glyph, Icon, Progress};
+use crate::components::{Button, ButtonSize, ButtonVariant, Glyph, Icon, Progress, Spinner};
 use crate::i18n::text;
 use crate::platform;
-use crate::state::AppState;
+use crate::state::{AppState, UpdateNotice};
 
 #[component]
 pub fn StatusBar() -> Element {
@@ -27,6 +27,8 @@ pub fn StatusBar() -> Element {
         .and_then(|id| books.iter().find(|book| book.id == id).map(Book::title))
         .unwrap_or_default();
     let last_output = state.last_output.read().clone();
+    let update = state.update.read().clone();
+    let updating = matches!(update, UpdateNotice::Installing(_));
     let summary = t.queue_summary(books.len(), pending, &finished);
     drop(books);
 
@@ -55,6 +57,53 @@ pub fn StatusBar() -> Element {
                 }
                 None => rsx! {
                     p { class: "min-w-0 flex-1 truncate text-[12px] text-muted-foreground", "{summary}" }
+                    match update {
+                        UpdateNotice::Hidden => rsx! {},
+                        UpdateNotice::Available(release) => rsx! {
+                            div { class: "flex shrink-0 items-center gap-0.5",
+                                span { class: "mr-1.5 text-[12px] text-muted-foreground",
+                                    "{t.update_available(&release.version.to_string())}"
+                                }
+                                Button {
+                                    variant: ButtonVariant::Ghost,
+                                    size: ButtonSize::Sm,
+                                    class: "text-primary",
+                                    onclick: move |_| state.install_update(),
+                                    "{t.update}"
+                                }
+                                Button {
+                                    variant: ButtonVariant::Ghost,
+                                    size: ButtonSize::Sm,
+                                    class: "px-1.5 text-muted-foreground",
+                                    title: t.dismiss,
+                                    onclick: move |_| state.dismiss_update(),
+                                    Icon { glyph: Glyph::Close, class: "size-3.5" }
+                                }
+                            }
+                        },
+                        UpdateNotice::Installing(release) => rsx! {
+                            span { class: "flex shrink-0 items-center gap-2 text-[12px] text-muted-foreground",
+                                Spinner { class: "size-3 border-[1.5px]" }
+                                "{t.updating} {release.version}"
+                            }
+                        },
+                        UpdateNotice::Failed(error) => rsx! {
+                            div { class: "flex min-w-0 shrink items-center gap-0.5",
+                                span { class: "mr-1 flex min-w-0 items-center gap-1.5 text-[12px] text-muted-foreground", title: "{error}",
+                                    Icon { glyph: Glyph::Warning, class: "size-3.5 shrink-0" }
+                                    span { class: "truncate", "{t.update_failed}" }
+                                }
+                                Button {
+                                    variant: ButtonVariant::Ghost,
+                                    size: ButtonSize::Sm,
+                                    class: "px-1.5 text-muted-foreground",
+                                    title: t.dismiss,
+                                    onclick: move |_| state.dismiss_update(),
+                                    Icon { glyph: Glyph::Close, class: "size-3.5" }
+                                }
+                            }
+                        },
+                    }
                     if let Some(path) = last_output {
                         Button {
                             variant: ButtonVariant::Ghost,
@@ -65,7 +114,7 @@ pub fn StatusBar() -> Element {
                         }
                     }
                     Button {
-                        disabled: pending == 0,
+                        disabled: pending == 0 || updating,
                         class: "h-8 min-w-32 text-[13px]",
                         onclick: move |_| state.start(),
                         Icon { glyph: Glyph::Play, class: "size-3.5" }

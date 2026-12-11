@@ -10,6 +10,7 @@ pub struct Preferences {
     pub add_to_books: bool,
     pub prefer_english: bool,
     pub auto_anilist: bool,
+    pub check_updates: bool,
 }
 
 impl Default for Preferences {
@@ -20,6 +21,7 @@ impl Default for Preferences {
             add_to_books: false,
             prefer_english: true,
             auto_anilist: true,
+            check_updates: true,
         }
     }
 }
@@ -84,6 +86,7 @@ pub fn parse(text: &str) -> Preferences {
             "add_to_books" => preferences.add_to_books = value == "true",
             "prefer_english" => preferences.prefer_english = value != "false",
             "auto_anilist" => preferences.auto_anilist = value != "false",
+            "check_updates" => preferences.check_updates = value != "false",
             _ => {}
         }
     }
@@ -98,7 +101,7 @@ pub fn format(preferences: &Preferences) -> String {
         .map(|p| p.display().to_string())
         .unwrap_or_default();
     format!(
-        "direction={}\nspreads={}\nsize={}\nformat={}\ncompression={}\nextra_compression={}\ndenoise={}\nshow_spine={}\ncover_page={}\nlanguage={}\noutput={output}\nadd_to_books={}\nprefer_english={}\nauto_anilist={}\n",
+        "direction={}\nspreads={}\nsize={}\nformat={}\ncompression={}\nextra_compression={}\ndenoise={}\nshow_spine={}\ncover_page={}\nlanguage={}\noutput={output}\nadd_to_books={}\nprefer_english={}\nauto_anilist={}\ncheck_updates={}\n",
         settings.direction.name(),
         settings.spreads.name(),
         settings.image_mode.name(),
@@ -111,7 +114,8 @@ pub fn format(preferences: &Preferences) -> String {
         settings.language,
         preferences.add_to_books,
         preferences.prefer_english,
-        preferences.auto_anilist
+        preferences.auto_anilist,
+        preferences.check_updates
     )
 }
 
@@ -148,6 +152,7 @@ mod tests {
         preferences.add_to_books = true;
         preferences.prefer_english = false;
         preferences.auto_anilist = false;
+        preferences.check_updates = false;
         preferences.settings.extra_compression = true;
         assert_eq!(parse(&format(&preferences)), preferences);
     }

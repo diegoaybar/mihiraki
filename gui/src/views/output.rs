@@ -191,5 +191,15 @@ pub fn OutputTab() -> Element {
                 onchange: move |on: bool| state.update_preferences(|p| p.add_to_books = on),
             }
         }
+        Group { title: t.updates,
+            div { class: "space-y-1",
+                Switch {
+                    label: t.check_updates,
+                    checked: preferences.check_updates,
+                    onchange: move |on: bool| state.set_check_updates(on),
+                }
+                p { class: "text-[12px] leading-snug text-muted-foreground", "{t.check_updates_hint}" }
+            }
+        }
     }
 }

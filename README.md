@@ -46,7 +46,7 @@
 
 **🪶 A sixth of the space.** A 360 MB PDF becomes a 59 MB book, and the pages still look like the original. Choose JPEG to convert a volume in seconds, or AVIF for books a quarter to a third smaller again.
 
-**🔒 Yours, on your device.** No account and no cloud. Use the Mac app, or [convert right in your browser](https://diegoaybar.github.io/mihiraki/convert/) on any computer, iPhone or iPad: the engine runs on your device and your files are never uploaded. The only thing that goes over the network is an AniList lookup, if you ask for one.
+**🔒 Yours, on your device.** No account and no cloud. Use the Mac app, or [convert right in your browser](https://diegoaybar.github.io/mihiraki/convert/) on any computer, iPhone or iPad: the engine runs on your device and your files are never uploaded. Your files never go over the network. What does: an AniList lookup, if you ask for one, and once a day the Mac app asks GitHub whether there is a newer version (turn that off in the Output tab).
 
 ## Features
 
@@ -91,6 +91,7 @@ Put any page next to its optimized version with your current settings, drag the 
 - **Reads what you have**: CBZ and ZIP, PDFs made of page images, CBR and CB7, or plain folders. Drop a whole series at once.
 - **Straight to Books**: each finished book can be added to Apple Books for you.
 - **Your language**: English and Spanish, following the system language.
+- **Stays up to date**: when a new version is out, the status bar says so, and Update installs it and reopens the app.
 - **Command line**: the `mihiraki` command converts whole folders from scripts or Shortcuts.
 
 ## How it works
@@ -110,6 +111,7 @@ Pages stream through a pipeline: one thread reads the archive, one worker per CP
 | WebP pages | [image-webp](https://crates.io/crates/image-webp) |
 | Window app | [Dioxus](https://dioxuslabs.com) on the system WebView, [Rust/UI](https://rust-ui.com) components, Tailwind CSS |
 | Book details | [AniList](https://anilist.co) GraphQL API, through the `curl` built into macOS |
+| Updates | GitHub's releases API and the release's disk image, through the same `curl` |
 | Releases and website | GitHub Actions and GitHub Pages |
 
 Every default was measured on real volumes, not guessed. [ARCHITECTURE.md](ARCHITECTURE.md) explains each decision with its numbers.
@@ -244,6 +246,7 @@ The EPUB gets a title like "Made in Abyss Vol. 02" grouped in a series, authors 
 - PDFs are read when each page is a scanned image (JPEG, 8-bit gray or RGB, or 1-bit), which is how digital manga PDFs are made. Vector drawings and text are not rendered. Encrypted PDFs are not supported.
 - GIF, AVIF and animated WebP pages are copied as they are.
 - AniList needs internet. Its answers are cached in `~/Library/Caches/mihiraki` for 7 days (searches) or 30 days (series details).
+- Update installs itself only when the app can replace its own bundle: an admin account with the app in Applications, or any folder you can write to. Otherwise the release page opens and you drag in the new version yourself.
 
 </details>
 

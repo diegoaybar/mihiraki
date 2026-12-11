@@ -160,6 +160,13 @@ pub struct Text {
     pub stop: &'static str,
     pub stopping: &'static str,
     pub pages_word: &'static str,
+    pub updates: &'static str,
+    pub check_updates: &'static str,
+    pub check_updates_hint: &'static str,
+    pub update: &'static str,
+    pub updating: &'static str,
+    pub update_failed: &'static str,
+    pub dismiss: &'static str,
 }
 
 impl Text {
@@ -300,6 +307,14 @@ impl Text {
         }
     }
 
+    pub fn update_available(&self, version: &str) -> String {
+        if self.is_spanish() {
+            format!("Mihiraki {version} está disponible")
+        } else {
+            format!("Mihiraki {version} is available")
+        }
+    }
+
     pub fn could_not_save_settings(&self, error: &str) -> String {
         if self.is_spanish() {
             format!("No se pudo guardar la configuración: {error}")
@@ -433,6 +448,13 @@ pub static ENGLISH: Text = Text {
     stop: "Stop",
     stopping: "Stopping…",
     pages_word: "pages",
+    updates: "Updates",
+    check_updates: "Check for updates automatically",
+    check_updates_hint: "Once a day, asks GitHub for the newest version number. Nothing about your files is sent.",
+    update: "Update",
+    updating: "Updating…",
+    update_failed: "Couldn't update here, so the download page is open in your browser.",
+    dismiss: "Dismiss",
 };
 
 pub static SPANISH: Text = Text {
@@ -532,6 +554,13 @@ pub static SPANISH: Text = Text {
     stop: "Detener",
     stopping: "Deteniendo…",
     pages_word: "páginas",
+    updates: "Actualizaciones",
+    check_updates: "Buscar actualizaciones automáticamente",
+    check_updates_hint: "Una vez al día, pregunta a GitHub cuál es la versión más reciente. No se envía nada sobre tus archivos.",
+    update: "Actualizar",
+    updating: "Actualizando…",
+    update_failed: "No se pudo actualizar aquí, así que la página de descarga está abierta en tu navegador.",
+    dismiss: "Descartar",
 };
 
 #[cfg(test)]

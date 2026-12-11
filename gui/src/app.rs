@@ -29,6 +29,7 @@ pub fn App() -> Element {
         });
         spawn(async move {
             state.add_paths(INITIAL_PATHS.get().cloned().unwrap_or_default());
+            state.check_for_update();
         });
         state
     });

@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- **Updates in the Mac app**: once a day the app asks GitHub for the latest release. When there is a newer one, the status bar says so, and **Update** downloads the disk image, checks its SHA-256 and signature, replaces the app and opens it again. If the app can't replace itself (a read-only folder, a translocated copy, a failed check), the release page opens instead. **Check for updates automatically** in the Output tab turns it off. This is the only network request besides AniList; the README and the website say so.
 - **Convert in the browser** at `diegoaybar.github.io/mihiraki/convert/`: Mihiraki's engine compiled to WebAssembly converts CBZ, ZIP and PDF files on your own device, on Mac, Windows, Linux, iPhone, iPad and Android. Nothing is uploaded. Same page pairing, same JPEG settings, and every book is checked before you download it.
 
 - **All cores in the browser**: pages convert in several Web Workers at once, and the book is assembled in order as they finish.
